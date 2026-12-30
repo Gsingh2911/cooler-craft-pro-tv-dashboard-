@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>CoolerCraft Pro - 32-Inch Smart TV Monitor v11 (Anti-Blink)</title>
+  <title>CoolerCraft Pro - 32-Inch Smart TV Monitor v13 (Full-Screen Pixel Lock)</title>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
   <style>
@@ -349,13 +349,28 @@
       position: fixed;
       top: 0;
       left: 0;
-      width: 100%;
-      height: 100%;
+      right: 0;
+      bottom: 0;
+      width: 100vw;
+      height: 100vh;
       z-index: 80;
       background: #000000;
       overflow: hidden;
     }
+    #ad-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
     .ad-fs-img {
+      position: absolute;
+      top: 0;
+      left: 0;
       width: 100%;
       height: 100%;
       display: block;
@@ -364,6 +379,9 @@
     }
     .ad-fs-img.fit-contain { object-fit: contain; }
     .ad-fs-frame {
+      position: absolute;
+      top: 0;
+      left: 0;
       width: 100%;
       height: 100%;
       border: 0;
@@ -475,7 +493,7 @@
                   </svg>
                 </span>
                 <span style="display:inline-block;vertical-align:middle;max-width:calc(100% - 38px);">
-                  <div class="hdr-title">SRI DEVI ENTERPRISES <span class="v-pill mono">v11</span></div>
+                  <div class="hdr-title">SRI DEVI ENTERPRISES <span class="v-pill mono">v13</span></div>
                   <div class="hdr-sub mono">
                     <span id="sync-status" style="color:#047857;font-weight:700;">Connecting...</span>
                   </div>
@@ -975,11 +993,21 @@
             (subTxt ? ('<div class="ad-sub mono">' + esc(subTxt) + '</div>') : "") +
           '</div>';
         }
+        var vw = window.innerWidth || document.documentElement.clientWidth || 1280;
+        var vh = window.innerHeight || document.documentElement.clientHeight || 720;
+        var adOverlay = document.getElementById("slide-3");
+        if (adOverlay) {
+          adOverlay.style.width = vw + "px";
+          adOverlay.style.height = vh + "px";
+        }
+        box.style.width = vw + "px";
+        box.style.height = vh + "px";
+
         if (isImageUrl(curUrl)) {
           var imgCls = state.ads.fillScreen ? "ad-fs-img" : "ad-fs-img fit-contain";
-          box.innerHTML = '<img class="' + imgCls + '" src="' + esc(curUrl) + '" alt="Promo Banner" />' + overlayBar;
+          box.innerHTML = '<img class="' + imgCls + '" style="width:' + vw + 'px;height:' + vh + 'px;" src="' + esc(curUrl) + '" alt="Promo Banner" />' + overlayBar;
         } else {
-          box.innerHTML = '<iframe class="ad-fs-frame" src="' + esc(curUrl) + '" frameborder="0" scrolling="no"></iframe>' + overlayBar;
+          box.innerHTML = '<iframe id="ad-iframe" class="ad-fs-frame" width="' + vw + '" height="' + vh + '" style="width:' + vw + 'px;height:' + vh + 'px;" src="' + esc(curUrl) + '" frameborder="0" scrolling="no"></iframe>' + overlayBar;
         }
       } else {
         box.innerHTML =
@@ -1510,8 +1538,26 @@
     }
 
     document.getElementById("btn-fullscreen").addEventListener("click", toggleFullScreen);
-    document.addEventListener("fullscreenchange", updateFullScreenBtn);
-    document.addEventListener("webkitfullscreenchange", updateFullScreenBtn);
+    function syncAdViewportSize() {
+      if (state.activeSlide !== 3) return;
+      var vw = window.innerWidth || document.documentElement.clientWidth || 1280;
+      var vh = window.innerHeight || document.documentElement.clientHeight || 720;
+      var s3 = document.getElementById("slide-3");
+      var ac = document.getElementById("ad-content");
+      var ifr = document.getElementById("ad-iframe");
+      if (s3) { s3.style.width = vw + "px"; s3.style.height = vh + "px"; }
+      if (ac) { ac.style.width = vw + "px"; ac.style.height = vh + "px"; }
+      if (ifr) {
+        ifr.setAttribute("width", String(vw));
+        ifr.setAttribute("height", String(vh));
+        ifr.style.width = vw + "px";
+        ifr.style.height = vh + "px";
+      }
+    }
+
+    document.addEventListener("fullscreenchange", function() { updateFullScreenBtn(); syncAdViewportSize(); });
+    document.addEventListener("webkitfullscreenchange", function() { updateFullScreenBtn(); syncAdViewportSize(); });
+    window.addEventListener("resize", syncAdViewportSize);
     document.addEventListener("keydown", function(e) {
       if ((e.key === "f" || e.key === "F") && document.activeElement && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
         toggleFullScreen();
