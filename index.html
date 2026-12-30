@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>CoolerCraft Pro - 32-Inch Smart TV Monitor v10 (Full Screen)</title>
+  <title>CoolerCraft Pro - 32-Inch Smart TV Monitor v11 (Anti-Blink)</title>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
   <style>
@@ -23,28 +23,28 @@
       overflow: hidden;
       background: #f1f5f9;
       color: #0f172a;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-family: Arial, Helvetica, sans-serif;
     }
     .mono { font-family: Consolas, Menlo, Monaco, monospace; }
 
-    /* Outer wrapper with fixed viewport heights for 32-inch TV (720p/768p/1080p) */
+    /* Exact 100% height (not 100vh) so Chrome address bar never pushes footer off-screen */
     .tv-wrap {
       width: 100%;
-      height: 100vh;
-      padding: 6px;
+      height: 100%;
+      padding: 5px;
+      overflow: hidden;
     }
     table.root-tbl {
       width: 100%;
       height: 100%;
       border-collapse: separate;
-      border-spacing: 0 6px;
+      border-spacing: 0 5px;
       table-layout: fixed;
     }
     .tv-card {
       background: #ffffff;
       border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      border-radius: 8px;
       vertical-align: top;
       overflow: hidden;
     }
@@ -63,13 +63,12 @@
       padding: 8px 14px;
       font-size: 13px;
       font-weight: 700;
-      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
     }
     .alert-btn {
       float: right;
-      background: rgba(255, 255, 255, 0.25);
+      background: #991b1b;
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.5);
+      border: 1px solid #fca5a5;
       border-radius: 5px;
       padding: 2px 10px;
       font-size: 11px;
@@ -77,21 +76,21 @@
       cursor: pointer;
     }
 
-    /* HEADER */
+    /* HEADER - Compact so NOTHING clips on right edge of 32-inch TV */
     .hdr-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
     .logo-box {
       display: inline-block;
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #0ea5e9, #4f46e5);
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: #0284c7;
       text-align: center;
-      line-height: 32px;
+      line-height: 28px;
       vertical-align: middle;
-      margin-right: 8px;
+      margin-right: 6px;
     }
     .hdr-title {
-      font-size: 15px;
+      font-size: 13px;
       font-weight: 800;
       color: #0f172a;
       line-height: 1.15;
@@ -100,7 +99,7 @@
       text-overflow: ellipsis;
     }
     .hdr-sub {
-      font-size: 10px;
+      font-size: 9px;
       color: #64748b;
       margin-top: 1px;
       white-space: nowrap;
@@ -113,20 +112,20 @@
       color: #0369a1;
       border: 1px solid #bae6fd;
       border-radius: 4px;
-      padding: 0 5px;
+      padding: 0 4px;
       font-size: 9px;
       font-weight: 800;
       vertical-align: middle;
-      margin-left: 4px;
+      margin-left: 3px;
     }
     .ctrl-grp {
       display: inline-block;
       background: #f1f5f9;
       border: 1px solid #cbd5e1;
-      border-radius: 7px;
+      border-radius: 6px;
       padding: 1px;
       vertical-align: middle;
-      margin-right: 3px;
+      margin-right: 2px;
     }
     .tab-btn {
       border: none;
@@ -134,8 +133,8 @@
       color: #475569;
       font-size: 10px;
       font-weight: 700;
-      padding: 3px 7px;
-      border-radius: 5px;
+      padding: 3px 6px;
+      border-radius: 4px;
       cursor: pointer;
     }
     .tab-btn.active {
@@ -145,80 +144,56 @@
     .ctl-btn {
       font-size: 10px;
       font-weight: 700;
-      padding: 4px 7px;
-      border-radius: 7px;
+      padding: 3px 6px;
+      border-radius: 6px;
       border: 1px solid #cbd5e1;
       background: #f8fafc;
       color: #334155;
       cursor: pointer;
       vertical-align: middle;
-      margin-right: 3px;
+      margin-right: 2px;
     }
     .ctl-btn.green { background: #ecfdf5; border-color: #6ee7b7; color: #047857; }
     .ctl-btn.amber { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
     .ctl-select {
       font-size: 10px;
       font-weight: 700;
-      padding: 4px 5px;
-      border-radius: 7px;
+      padding: 3px 4px;
+      border-radius: 6px;
       border: 1px solid #cbd5e1;
       background: #f8fafc;
       color: #0f172a;
-      max-width: 120px;
+      max-width: 92px;
       vertical-align: middle;
-      margin-right: 3px;
-    }
-    .live-pill {
-      display: inline-block;
-      background: #ecfdf5;
-      border: 1px solid #6ee7b7;
-      color: #047857;
-      border-radius: 999px;
-      padding: 3px 7px;
-      font-size: 10px;
-      font-weight: 800;
-      vertical-align: middle;
-      margin-right: 4px;
-    }
-    .live-dot {
-      display: inline-block;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #10b981;
-      margin-right: 3px;
-      vertical-align: middle;
+      margin-right: 2px;
     }
     .clock-box {
       display: inline-block;
       background: #f8fafc;
       border: 1px solid #e2e8f0;
-      border-radius: 7px;
-      padding: 2px 7px;
+      border-radius: 6px;
+      padding: 2px 6px;
       text-align: right;
       vertical-align: middle;
-      min-width: 88px;
+      min-width: 68px;
     }
-    .clock-t { font-size: 11px; font-weight: 800; color: #0f172a; line-height: 1.15; }
-    .clock-d { font-size: 9px; font-weight: 700; color: #0369a1; line-height: 1.15; }
+    .clock-t { font-size: 10px; font-weight: 800; color: #0f172a; line-height: 1.1; }
+    .clock-d { font-size: 8px; font-weight: 700; color: #0369a1; line-height: 1.1; }
 
-    /* 6 KPI STRIP */
+    /* 6 KPI STRIP - Exact 100% width, zero overflow */
     table.kpi-tbl {
       width: 100%;
       height: 100%;
       border-collapse: separate;
-      border-spacing: 6px 0;
+      border-spacing: 5px 0;
       table-layout: fixed;
-      margin: 0 -6px;
-      width: calc(100% + 12px);
     }
     .kpi-card {
       background: #ffffff;
       border: 1px solid #cbd5e1;
       border-left: 4px solid #0284c7;
-      border-radius: 10px;
-      padding: 6px 9px;
-      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.04);
+      border-radius: 8px;
+      padding: 5px 7px;
       vertical-align: middle;
       overflow: hidden;
     }
@@ -232,14 +207,13 @@
       font-size: 9px;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
       color: #64748b;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .kpi-num {
-      font-size: 26px;
+      font-size: 24px;
       font-weight: 800;
       line-height: 1.05;
       padding-top: 2px;
@@ -247,29 +221,26 @@
     .kpi-prev { font-size: 10px; font-weight: 700; color: #334155; white-space: nowrap; }
     .kpi-sub { font-size: 9px; color: #64748b; white-space: nowrap; }
 
-    /* MAIN 2x2 PANELS */
+    /* MAIN 2x2 PANELS - Exact 100% width, no GPU scroll layer flicker */
     table.grid-tbl {
-      width: calc(100% + 12px);
+      width: 100%;
       height: 100%;
-      margin: 0 -6px;
       border-collapse: separate;
-      border-spacing: 6px;
+      border-spacing: 5px;
       table-layout: fixed;
     }
     .panel-cell {
       width: 50%;
       height: 50%;
-      padding: 8px 10px;
+      padding: 7px 9px;
       overflow: hidden;
-      position: relative;
     }
     .phdr {
       border-bottom: 1px solid #e2e8f0;
       padding-bottom: 4px;
-      margin-bottom: 6px;
-      font-size: 12px;
+      margin-bottom: 5px;
+      font-size: 11px;
       font-weight: 800;
-      letter-spacing: 0.02em;
       white-space: nowrap;
       overflow: hidden;
     }
@@ -277,8 +248,8 @@
       float: right;
       font-size: 9px;
       font-weight: 700;
-      padding: 1px 7px;
-      border-radius: 999px;
+      padding: 1px 6px;
+      border-radius: 10px;
       border: 1px solid #cbd5e1;
       background: #f8fafc;
       color: #475569;
@@ -289,19 +260,15 @@
     .pill-rose { background: #fff1f2; color: #be123c; border-color: #fecdd3; }
     .pill-indigo { background: #eef2ff; color: #4338ca; border-color: #c7d2fe; }
 
-    /* Fixed scrollable list container so rows NEVER push cell height or overlap */
     .scroll-area {
       width: 100%;
-      height: calc(100% - 26px);
-      max-height: 28vh;
-      overflow-y: auto;
-      overflow-x: hidden;
+      overflow: hidden;
     }
     .row-card {
       background: #f8fafc;
       border: 1px solid #e2e8f0;
-      border-radius: 7px;
-      padding: 5px 8px;
+      border-radius: 6px;
+      padding: 4px 7px;
       margin-bottom: 4px;
       font-size: 11px;
     }
@@ -346,21 +313,21 @@
     .tele-card {
       background: #f8fafc;
       border: 1px solid #a7f3d0;
-      border-radius: 8px;
+      border-radius: 7px;
       padding: 6px;
       font-size: 10px;
     }
     table.tele-metrics { width: 100%; border-collapse: separate; border-spacing: 3px 0; margin-top: 4px; table-layout: fixed; }
-    .tm-box { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 5px; padding: 2px; text-align: center; }
+    .tm-box { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 2px; text-align: center; }
     .tm-lbl { font-size: 8px; color: #64748b; }
     .tm-val { font-size: 10px; font-weight: 800; }
 
     /* PROGRESS BARS (SLIDE 2) */
-    .prog-wrap { margin-bottom: 10px; }
-    .prog-track { width: 100%; height: 12px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 999px; overflow: hidden; margin-top: 3px; }
+    .prog-wrap { margin-bottom: 9px; }
+    .prog-track { width: 100%; height: 11px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 999px; overflow: hidden; margin-top: 3px; }
     .prog-fill { height: 100%; border-radius: 999px; }
 
-    .muted { color: #94a3b8; font-size: 11px; text-align: center; padding: 16px 6px; }
+    .muted { color: #94a3b8; font-size: 11px; text-align: center; padding: 14px 6px; }
 
     /* FOOTER */
     .ftr-pad { padding: 4px 10px; font-size: 10px; color: #334155; white-space: nowrap; overflow: hidden; }
@@ -382,39 +349,37 @@
       position: fixed;
       top: 0;
       left: 0;
-      width: 100vw;
-      height: 100vh;
+      width: 100%;
+      height: 100%;
       z-index: 80;
       background: #000000;
       overflow: hidden;
     }
     .ad-fs-img {
-      width: 100vw;
-      height: 100vh;
+      width: 100%;
+      height: 100%;
       display: block;
       object-fit: cover;
       background: #000000;
     }
-    .ad-fs-img.fit-contain {
-      object-fit: contain;
-    }
+    .ad-fs-img.fit-contain { object-fit: contain; }
     .ad-fs-frame {
-      width: 100vw;
-      height: 100vh;
+      width: 100%;
+      height: 100%;
       border: 0;
       display: block;
       background: #000000;
     }
     .ad-fs-exit {
       position: fixed;
-      top: 12px;
-      right: 14px;
+      top: 10px;
+      right: 12px;
       z-index: 85;
-      background: rgba(15, 23, 42, 0.65);
+      background: #0f172a;
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      border-radius: 8px;
-      padding: 5px 12px;
+      border: 1px solid #94a3b8;
+      border-radius: 7px;
+      padding: 4px 10px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
@@ -425,48 +390,30 @@
       right: 0;
       bottom: 0;
       z-index: 84;
-      background: rgba(15, 23, 42, 0.78);
-      padding: 12px 20px;
+      background: #0f172a;
+      padding: 10px 16px;
       text-align: center;
       border-top: 2px solid #f59e0b;
     }
-    .ad-caption {
-      font-size: 20px;
-      font-weight: 800;
-      color: #fde68a;
-      letter-spacing: 0.02em;
-    }
-    .ad-sub {
-      margin-top: 4px;
-      font-size: 13px;
-      color: #e2e8f0;
-    }
-    .ad-fallback-tbl {
-      width: 100vw;
-      height: 100vh;
-      border-collapse: collapse;
-      background: linear-gradient(135deg, #0f172a, #1e3a8a);
-    }
-    .ad-fallback-cell {
-      text-align: center;
-      vertical-align: middle;
-      padding: 30px;
-    }
+    .ad-caption { font-size: 18px; font-weight: 800; color: #fde68a; }
+    .ad-sub { margin-top: 3px; font-size: 12px; color: #e2e8f0; }
+    .ad-fallback-tbl { width: 100%; height: 100%; border-collapse: collapse; background: #0f172a; }
+    .ad-fallback-cell { text-align: center; vertical-align: middle; padding: 24px; }
     .ad-tag {
       display: inline-block;
       background: #f59e0b;
       color: #0f172a;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
-      padding: 4px 14px;
+      padding: 3px 12px;
       border-radius: 999px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .modal-ta {
       width: 100%;
       border: 1px solid #cbd5e1;
-      border-radius: 7px;
-      padding: 5px 8px;
+      border-radius: 6px;
+      padding: 5px 7px;
       font-size: 11px;
       font-weight: 600;
       margin-top: 3px;
@@ -474,28 +421,27 @@
       resize: none;
     }
 
-    /* TARGETS MODAL */
+    /* MODALS */
     .modal-bg {
       display: none;
       position: fixed;
       top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.65);
       z-index: 99;
     }
     .modal-box {
       background: #ffffff;
       border: 1px solid #cbd5e1;
-      border-radius: 12px;
+      border-radius: 10px;
       width: 320px;
-      margin: 70px auto 0 auto;
+      margin: 50px auto 0 auto;
       padding: 14px;
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
       font-size: 11px;
     }
     .modal-inp {
       width: 100%;
       border: 1px solid #cbd5e1;
-      border-radius: 7px;
+      border-radius: 6px;
       padding: 5px 8px;
       font-size: 12px;
       font-weight: 700;
@@ -518,9 +464,9 @@
         <td class="tv-card" style="padding:5px 10px;">
           <table class="hdr-tbl">
             <tr>
-              <td style="width:42%;vertical-align:middle;">
+              <td style="width:36%;vertical-align:middle;">
                 <span class="logo-box">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="vertical-align:middle;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="vertical-align:middle;">
                     <circle cx="12" cy="12" r="3" fill="#ffffff"/>
                     <path d="M12 3C14.5 3 16 4.8 15.2 7.2L13.5 9.6C12.7 9.1 11.7 9.1 10.9 9.5L9.2 6.8C8.6 4.7 9.8 3 12 3Z" fill="#ffffff"/>
                     <path d="M21 12C21 14.5 19.2 16 16.8 15.2L14.4 13.5C14.9 12.7 14.9 11.7 14.5 10.9L17.2 9.2C19.3 8.6 21 9.8 21 12Z" fill="#ffffff"/>
@@ -528,31 +474,29 @@
                     <path d="M3 12C3 9.5 4.8 8 7.2 8.8L9.6 10.5C9.1 11.3 9.1 12.3 9.5 13.1L6.8 14.8C4.7 15.4 3 14.2 3 12Z" fill="#ffffff"/>
                   </svg>
                 </span>
-                <span style="display:inline-block;vertical-align:middle;max-width:calc(100% - 44px);">
-                  <div class="hdr-title">SRI DEVI ENTERPRISES &mdash; TV MONITOR <span class="v-pill mono">v10 (Full Screen)</span></div>
+                <span style="display:inline-block;vertical-align:middle;max-width:calc(100% - 38px);">
+                  <div class="hdr-title">SRI DEVI ENTERPRISES <span class="v-pill mono">v11</span></div>
                   <div class="hdr-sub mono">
-                    <span style="color:#0369a1;font-weight:700;">CoolerCraft Pro</span> &bull;
                     <span id="sync-status" style="color:#047857;font-weight:700;">Connecting...</span>
                   </div>
                 </span>
               </td>
-              <td style="width:58%;text-align:right;vertical-align:middle;white-space:nowrap;">
+              <td style="width:64%;text-align:right;vertical-align:middle;white-space:nowrap;">
                 <span class="ctrl-grp">
-                  <button id="btn-slide-1" class="tab-btn active">1. Live</button>
-                  <button id="btn-slide-2" class="tab-btn">2. Targets</button>
-                  <button id="btn-slide-3" class="tab-btn">3. Ads</button>
+                  <button id="btn-slide-1" class="tab-btn active">Live</button>
+                  <button id="btn-slide-2" class="tab-btn">Targets</button>
+                  <button id="btn-slide-3" class="tab-btn">Ads</button>
                 </span>
-                <button id="btn-autoslide" class="ctl-btn">Auto: OFF</button>
-                <button id="btn-sound" class="ctl-btn green">Alert ON</button>
-                <button id="btn-targets" class="ctl-btn amber">Targets</button>
-                <button id="btn-ads" class="ctl-btn" style="background:#f5f3ff;border-color:#c4b5fd;color:#6d28d9;">Ads</button>
-                <button id="btn-fullscreen" class="ctl-btn" style="background:#0f172a;border-color:#0f172a;color:#ffffff;">Full Screen</button>
+                <button id="btn-autoslide" class="ctl-btn">Auto:OFF</button>
+                <button id="btn-sound" class="ctl-btn green">Sound</button>
+                <button id="btn-targets" class="ctl-btn amber">Tgt</button>
+                <button id="btn-ads" class="ctl-btn" style="background:#f5f3ff;border-color:#c4b5fd;color:#6d28d9;">Ad</button>
+                <button id="btn-fullscreen" class="ctl-btn" style="background:#0f172a;border-color:#0f172a;color:#ffffff;">FS</button>
                 <select id="dealer-filter" class="ctl-select">
                   <option value="ALL">All Dealers</option>
                 </select>
-                <span class="live-pill mono"><span class="live-dot"></span>LIVE</span>
                 <span class="clock-box mono">
-                  <div id="live-clock" class="clock-t">--:--:--</div>
+                  <div id="live-clock" class="clock-t">--:--</div>
                   <div id="live-date" class="clock-d">--</div>
                 </span>
               </td>
@@ -1066,7 +1010,7 @@
 
     function toggleAutoSlide() {
       state.autoSlide = !state.autoSlide;
-      document.getElementById("btn-autoslide").textContent = state.autoSlide ? "Auto: 15s" : "Auto: OFF";
+      document.getElementById("btn-autoslide").textContent = state.autoSlide ? "Auto:15s" : "Auto:OFF";
       if (autoSlideTimer) { clearInterval(autoSlideTimer); autoSlideTimer = null; }
       if (state.autoSlide) {
         autoSlideTimer = setInterval(function() {
@@ -1098,6 +1042,14 @@
     function matchFilter(text) {
       if (state.filter === "ALL") return true;
       return String(text || "").toUpperCase().indexOf(state.filter) !== -1;
+    }
+
+    var domCache = {};
+    function setHtmlSafe(id, html) {
+      if (domCache[id] === html) return;
+      domCache[id] = html;
+      var el = document.getElementById(id);
+      if (el) el.innerHTML = html;
     }
 
     function renderAll() {
@@ -1213,7 +1165,7 @@
       document.getElementById("badge-stock").textContent = "T:" + sS.t.length + " / P:" + sS.p.length + " (" + lowStockRows.length + " Low)";
 
       // PANEL 1: DISPATCH (Max 5 visible compact rows, scrollable for rest)
-      var dAll = dS.t.concat(dS.p).slice(0, 12);
+      var dAll = dS.t.concat(dS.p).slice(0, 4);
       var html = "";
       if (!dAll.length) {
         html = '<div class="muted">Today: 0 &bull; Previous: 0</div>';
@@ -1234,12 +1186,12 @@
           '</tr></table></div>';
         }
       }
-      document.getElementById("panel-dispatch").innerHTML = html;
+      setHtmlSafe("panel-dispatch", html);
 
       // PANEL 2: ESP32 TELEMETRY
       var tele = state.telemetry.slice(0, 4);
       if (!tele.length) {
-        document.getElementById("panel-testing").innerHTML = '<div class="muted">No live ESP32 telemetry found yet.</div>';
+        setHtmlSafe("panel-testing", '<div class="muted">No live ESP32 telemetry found yet.</div>');
       } else {
         var thtml = '<table class="tele-tbl"><tr>';
         for (i = 0; i < tele.length; i++) {
@@ -1262,11 +1214,11 @@
           '</td>';
         }
         thtml += '</tr></table>';
-        document.getElementById("panel-testing").innerHTML = thtml;
+        setHtmlSafe("panel-testing", thtml);
       }
 
       // PANEL 3: COOLER ASSEMBLY
-      var cAll = cS.t.concat(cS.p).slice(0, 12);
+      var cAll = cS.t.concat(cS.p).slice(0, 4);
       html = "";
       if (!cAll.length) {
         html = '<div class="muted">Today: 0 &bull; Previous: 0</div>';
@@ -1285,10 +1237,10 @@
           '</tr></table></div>';
         }
       }
-      document.getElementById("panel-assembly").innerHTML = html;
+      setHtmlSafe("panel-assembly", html);
 
       // PANEL 4: TICKETS
-      var tAll = tS.t.concat(tS.p).slice(0, 12);
+      var tAll = tS.t.concat(tS.p).slice(0, 4);
       html = "";
       if (!tAll.length) {
         html = '<div class="muted">Today: 0 &bull; Previous: 0</div>';
@@ -1308,7 +1260,7 @@
           '</tr></table></div>';
         }
       }
-      document.getElementById("panel-tickets").innerHTML = html;
+      setHtmlSafe("panel-tickets", html);
 
       // SLIDE 2
       document.getElementById("panel-targets").innerHTML =
@@ -1336,7 +1288,7 @@
           '</tr></table></div>';
         }
       }
-      document.getElementById("panel-tech-workload").innerHTML = html;
+      setHtmlSafe("panel-tech-workload", html);
 
       if (lowStockRows.length) {
         html = "";
@@ -1347,11 +1299,11 @@
             '<td style="width:36%;text-align:right;" class="mono"><span class="badge" style="background:#dc2626;color:#fff;padding:1px 6px;">QTY: ' + esc(p.qty) + '</span></td>' +
           '</tr></table></div>';
         }
-        document.getElementById("panel-lowstock").innerHTML = html;
+        setHtmlSafe("panel-lowstock", html);
       } else if (state.inventory.length) {
-        document.getElementById("panel-lowstock").innerHTML = '<div style="background:#ecfdf5;border:1px solid #a7f3d0;color:#047857;border-radius:8px;padding:10px;text-align:center;font-weight:700;font-size:11px;">All ' + state.inventory.length + ' spare parts above min stock.</div>';
+        setHtmlSafe("panel-lowstock", '<div style="background:#ecfdf5;border:1px solid #a7f3d0;color:#047857;border-radius:8px;padding:10px;text-align:center;font-weight:700;font-size:11px;">All ' + state.inventory.length + ' spare parts above min stock.</div>');
       } else {
-        document.getElementById("panel-lowstock").innerHTML = '<div class="muted">No spare parts inventory records found.</div>';
+        setHtmlSafe("panel-lowstock", '<div class="muted">No spare parts inventory records found.</div>');
       }
 
       var dlrTotals = {};
@@ -1374,7 +1326,7 @@
           '</tr></table></div>';
         }
       }
-      document.getElementById("panel-dealer-summary").innerHTML = html;
+      setHtmlSafe("panel-dealer-summary", html);
 
       document.getElementById("ftr-summary").textContent =
         "TODAY: Dispatch " + dS.t.length + " (Prev " + dS.p.length + ") | Assembly " + cS.t.length + " (Prev " + cS.p.length + ") | Complaints " + openToday + " (Prev " + openPrev + ") | Stock " + sS.t.length + " (Prev " + sS.p.length + ")";
@@ -1508,13 +1460,27 @@
       attachChangeOnlyListener("testPanelTelemetry", "telemetry", 6, false);
     }
 
+    var lastClockText = "";
+    var lastDateText = "";
     function updateClock() {
       var now = new Date();
-      document.getElementById("live-clock").textContent = now.toLocaleTimeString("en-IN", { hour12: true });
-      document.getElementById("live-date").textContent = now.toLocaleDateString("en-IN", { weekday: "short", day: "2-digit", month: "short" });
+      var hh = now.getHours();
+      var ampm = hh >= 12 ? "PM" : "AM";
+      var h12 = hh % 12;
+      if (h12 === 0) h12 = 12;
+      var tStr = pad2(h12) + ":" + pad2(now.getMinutes()) + " " + ampm;
+      var dStr = now.toLocaleDateString("en-IN", { weekday: "short", day: "2-digit", month: "short" });
+      if (tStr !== lastClockText) {
+        lastClockText = tStr;
+        document.getElementById("live-clock").textContent = tStr;
+      }
+      if (dStr !== lastDateText) {
+        lastDateText = dStr;
+        document.getElementById("live-date").textContent = dStr;
+      }
     }
     updateClock();
-    setInterval(updateClock, 1000);
+    setInterval(updateClock, 15000);
 
     function isFullScreen() {
       return Boolean(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
@@ -1523,7 +1489,7 @@
     function updateFullScreenBtn() {
       var btn = document.getElementById("btn-fullscreen");
       if (!btn) return;
-      btn.textContent = isFullScreen() ? "Exit FS" : "Full Screen";
+      btn.textContent = isFullScreen() ? "Exit" : "FS";
     }
 
     function toggleFullScreen() {
@@ -1592,7 +1558,7 @@
     });
     document.getElementById("btn-sound").addEventListener("click", function() {
       state.soundEnabled = !state.soundEnabled;
-      document.getElementById("btn-sound").textContent = state.soundEnabled ? "Alert ON" : "Muted";
+      document.getElementById("btn-sound").textContent = state.soundEnabled ? "Sound" : "Mute";
       if (state.soundEnabled) playChime();
     });
 
