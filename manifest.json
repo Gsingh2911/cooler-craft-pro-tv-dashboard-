@@ -1,0 +1,9 @@
+{
+  "name": "CoolerCraft Pro TV Monitor",
+  "short_name": "CoolerCraft TV",
+  "start_url": "./?v=10",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#f1f5f9",
+  "theme_color": "#f1f5f9"
+}
