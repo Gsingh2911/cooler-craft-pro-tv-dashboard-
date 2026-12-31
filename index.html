@@ -1,3 +1,474 @@
+
+Conversation with Gemini
+Maza nahi aa raha, kuch unique banao.
+
+Purana 2x2 table wala Excel-type layout hata kar maine poora design bilkul unique Mission Control HUD (HUD v17) mein badal diya hai — jaise kisi modern factory ya command center ka live control screen hota hai, aur ye ab bhi 100% lightweight, zero-blink aur Android 9 TV-friendly hai:
+
+HTML icon
+index
+ HTML 
+HUD v17 mein kya bilkul naya aur unique hai
+Asymmetric Command Center Layout: Purane 6 chhote boxes aur 4 ek jaise dabbo ki jagah ab left side mein ek Telemetry Tower hai aur right side mein wide Live Factory Pipeline + Live Feeds hain.
+
+Live SVG Mission Gauge (Speedometer Arc): Left top mein ek glowing speedometer-style arc gauge hai jo aapke aaj ke Assembly + QC + Dispatch targets ka live overall % dikhata hai, aur uske neeche har metric ka live progress bar chalta hai.
+
+4-Stage Visual Factory Flow Pipeline: Top-right mein ek seedha arrow-flow strip hai — 01 PARTS STOCK → 02 ASSEMBLY LINE → 03 QC & ESP32 → 04 DISPATCHED. Factory ya showroom mein koi bhi aaye, 2 second mein poora live status samajh jayega.
+
+Live Factory Health Score Pill: Header mein 100% OPTIMAL / WATCH / ALERT badge hai jo QC Pass %, Open Complaints aur Low Stock ke hisaab se khud update hota hai.
+
+Podium-Style Top Dealers Leaderboard (Analytics tab): Slide 2 mein dealers ab plain list nahi, balki #1 Gold, #2 Silver, #3 Bronze rank badges aur horizontal bar chart ke saath dikhenge.
+
+Anti-Glare Dark HUD Default + 1-Click Day Mode: Default mein deep obsidian-navy HUD theme hai jo factory ki tube-lights ki chamak (glare) ko bilkul kam kar deti hai. HUD / Day button (ya T key) se kabhi bhi crisp white showroom mode mein switch kar sakte hain.
+
+Zero Local CORS Error: manifest.json ab sirf http/https par load hoga, toh agar aap PC ke Downloads folder se bhi double-click karke test karein toh console mein koi CORS error nahi aayega.
+
+Update karne ke steps
+Upar di gayi index.html download karein aur GitHub repo gsingh2911/cooler-craft-pro-tv-dashboard- mein purani index.html ko replace karke Commit changes kar dein.
+
+1–2 minute baad TV Chrome mein ye link kholein:
+[https://gsingh2911.github.io/cooler-craft-pro-tv-dashboard-/?v=17](https://gsingh2911.github.io/cooler-craft-pro-tv-dashboard-/?v=17)
+
+Header mein HUD v17 dikhne ke baad FS dabakar Full Screen karein, aur V key ya Voice button se alert test kar lein.
+
+Is naye Mission Control look ko TV par dekhein aur batayein ki aapko kaisa laga — aur agar isme koi specific widget (jaise WhatsApp/Dealer QR code ya koi aur metric) add karwana ho toh batayein!
+
+Voice alarm nhi aa raha hai
+
+Android 9 Smart TVs (jaise SkyTouch TV) mein browser ka built-in speechSynthesis aksar bina koi error diye silent reh jata hai, kyunki TV OS mein Google TTS engine active nahi hota — isliye v17 mein aawaz nahi aa rahi thi.
+
+Maine index.html (HUD v18) mein voice alarm ko poori tarah rebuild karke 3-Layer Native HTML5 <audio> Engine par shift kar diya hai (jo YouTube/video jaisa native TV MediaPlayer use karta hai, isliye har Smart TV par chalta hai):
+
+HTML icon
+index
+ HTML 
+HUD v18 mein Voice Alarm kaise kaam karega
+Layer 1 — Cloud MP3 Voice (<audio>): Ab voice Google TTS MP3 stream ke zariye direct <audio> player mein bajegi — chahe TV mein Google TTS app install ho ya na ho.
+
+Layer 2 — Local TV Voice Fallback: Agar internet slow ho ya cloud voice block ho, toh automatically TV ka local speechSynthesis try hoga.
+
+Layer 3 — Native WAV Alarm Chime & Loud Siren: Har complaint par pehle ek crisp HTML5 WAV chime bajega (aur agar dono voice engines fail hon toh tez Double Siren Alarm bajega) — alert kabhi silent nahi jayega.
+
+1-Click Unlock & Test Button: Screen ke bottom-right mein ek blue pill dikhega — CLICK TO ENABLE & TEST VOICE ALARM. TV kholne ke baad us par ek baar click/OK dabate hi TV audio unlock ho jayega, turant chime + voice test bajega, aur pill khud gayab ho jayega.
+
+Update aur test karne ke steps
+Upar se index.html download karein aur GitHub repo gsingh2911/cooler-craft-pro-tv-dashboard- mein replace karke Commit changes kar dein.
+
+1–2 minute baad TV Chrome mein ye link kholein:
+[https://gsingh2911.github.io/cooler-craft-pro-tv-dashboard-/?v=18](https://gsingh2911.github.io/cooler-craft-pro-tv-dashboard-/?v=18)
+
+Header mein HUD v18 dikhne ke baad neeche-daayein dikhne wale CLICK TO ENABLE & TEST VOICE ALARM button par click karein — turant chime aur voice ("Voice alarm is active on Sri Devi Enterprises TV monitor") sunai dega.
+
+Test karne ke baad batayein ki header ke sync status mein Cloud TV Voice Active likha aa raha hai ya Loud Siren ON?
+
+जैसे अभी कोई कंप्लेंट रेज हो रहा है जिस भी डीलर याने तो अपने ही सिस्टम में कंप्लेंट रेज हो रहा है तो डैशबोर्ड में भी वह एक पेज रिफ्लेक्ट होना चाहिए कि हां यह कंप्लेंट आया है पर्टिकुलर नाम और कस्टमर का नाम, सीरियल नंबर और आइटम का नाम आवाज के साथ।
+
+मैंने index.html (HUD v19) में एक डेडिकेटेड Full-Screen Incoming Complaint Alert Page जोड़ दिया है। अब जैसे ही कोई नई कंप्लेंट — चाहे डीलर पोर्टल (DEALER_APP) से आए या आपके अपने फ़ैक्ट्री सिस्टम (FACTORY_APP) में रेज़ हो — टीवी डैशबोर्ड पर अपने-आप एक फुल-स्क्रीन अलर्ट पेज खुल जाएगा और आवाज़ के साथ पूरी डिटेल अनाउंस करेगा।
+
+HTML icon
+index
+ HTML 
+नए Full-Screen Complaint Page (HUD v19) में क्या दिखेगा और सुनाई देगा
+ऑटो फुल-स्क्रीन रिफ़्लेक्शन: नई कंप्लेंट आते ही (भले ही स्क्रीन पर Promo/Ad चल रहा हो) तुरंत पूरा टीवी स्क्रीन रेड-अलर्ट कंप्लेंट पेज में बदल जाएगा।
+
+4 बड़े हाई-कॉन्ट्रास्ट कार्ड्स (दूर से पढ़ने लायक):
+
+01 // DEALER / SOURCE NAME: डीलर का नाम (और अगर अपने सिस्टम से रेज़ हुई हो तो Own Factory System + अलग नीला OWN SYSTEM COMPLAINT बैज)
+
+02 // CUSTOMER NAME: कस्टमर का नाम और मोबाइल नंबर
+
+03 // ITEM / MODEL NAME: कूलर/आइटम का मॉडल नाम और ख़राब पार्ट (defectiveComponent)
+
+04 // SERIAL NUMBER: बड़ा बोल्ड सीरियल नंबर (coolerSn / defectiveSn) और असाइन टेक्नीशियन
+
+नीचे Issue बॉक्स + ऑटो काउंटडाउन: सबसे नीचे रिपोर्ट की गई समस्या दिखेगी और 18 सेकंड का लाइव प्रोग्रेस बार चलेगा — समय पूरा होने पर (या रिमोट से OK / Enter / Back दबाने पर) स्क्रीन अपने-आप वापस डैशबोर्ड पर लौट आएगी। अगर एक साथ 2 कंप्लेंट आ जाएँ, तो दूसरी कंप्लेंट क्यू में लगकर एक के बाद एक दिखेगी।
+
+पूरा वॉयस अनाउंसमेंट (चिम + आवाज़): पहले HTML5 WAV अलार्म बेल बजेगी, फिर टीवी स्पीकर पर साफ़ आवाज़ आएगी — डीलर/सिस्टम का नाम, कस्टमर का नाम, आइटम का नाम, सीरियल नंबर और कंप्लेंट (अगर हेडर में हिं चुना है तो हिंदी अंदाज़ में, वरना इंग्लिश में)।
+
+अपडेट और तुरंत टेस्ट करने के स्टेप्स
+ऊपर दी गई index.html फ़ाइल डाउनलोड करें और अपने GitHub रिपॉजिटरी gsingh2911/cooler-craft-pro-tv-dashboard- में पुरानी index.html को रिप्लेस करके Commit changes कर दें।
+
+1–2 मिनट बाद टीवी में यह लिंक खोलें:
+[https://gsingh2911.github.io/cooler-craft-pro-tv-dashboard-/?v=19](https://gsingh2911.github.io/cooler-craft-pro-tv-dashboard-/?v=19)
+
+हेडर में HUD v19 दिखने के बाद नीचे-दाएँ CLICK TO ENABLE & TEST VOICE ALARM पर एक बार क्लिक करके टीवी ऑडियो अनलॉक कर लें।
+
+तुरंत डेमो टेस्ट करने के लिए: या तो कीबोर्ड पर V दबाएँ, या DEALER COMPLAINTS RADAR पैनल के लाल OPEN: ... बैज पर क्लिक करें — तुरंत पूरा फुल-स्क्रीन कंप्लेंट पेज (डीलर नाम, कस्टमर नाम, आइटम, सीरियल नंबर) और वॉयस अलार्म लाइव टेस्ट हो जाएगा।
+
+Complaint fix hone ke baad uska bhi notification chahiye aur dhyan rahe ki ye TV mein proper work karna hai.
+
+You stopped this response
+कंप्लेंट फिक्स हो जाता है तो उसके बाद भी डैशबोर्ड का में नोटिफिकेशन आना है और कोई डीलर सेल डेट ऐड करता है, वह भी नोटिफिकेशन आना है और ध्यान रहे सारा चीज टीवी में स्मूथली चलना है।
+
+आपकी अपडेट की हुई index.html (HUD v20) फ़ाइल तैयार है
+
+HTML icon
+index
+ HTML 
+अब आपके 32-इंच टीवी डैशबोर्ड पर तीनों लाइव इवेंट्स (नई कंप्लेंट, कंप्लेंट फ़िक्स होना, और डीलर सेल डेट ऐड होना) अलग-अलग रंग के फुल-स्क्रीन अलर्ट पेज, अलग टोन और वॉयस अनाउंसमेंट के साथ रिफ़्लेक्ट होंगे।
+
+HUD v20 में क्या नया जोड़ा गया है
+कंप्लेंट फ़िक्स नोटिफिकेशन (Green Screen + Success Chime): जैसे ही कोई ओपन टिकट COMPLETED, CLOSED, RESOLVED या DONE मार्क होगा, टीवी पर हरे रंग का फुल-स्क्रीन COMPLAINT FIXED पेज खुलेगा। इसमें डीलर/सोर्स, कस्टमर नाम, आइटम/मॉडल, सीरियल नंबर, रिप्लेस किया गया पार्ट और फ़िक्स करने वाले टेक्नीशियन का नाम दिखेगा और आवाज़ के साथ अनाउंस होगा।
+
+डीलर सेल डेट नोटिफिकेशन (Blue/Gold Screen + Sale Chime): जैसे ही कोई डीलर अपने डिस्पैच या कूलर यूनिट में dealerSaleDate ऐड या अपडेट करेगा, टीवी पर नीले रंग का फुल-स्क्रीन DEALER SALE DATE पेज खुलेगा — जिसमें डीलर का नाम, सेल डेट, आइटम/यूनिट्स, सीरियल/डिस्पैच ID और वारंटी नोट दिखेगा और वॉयस अनाउंसमेंट चलेगा।
+
+नई कंप्लेंट नोटिफिकेशन (Red Screen + Alert Chime): डीलर पोर्टल या अपने फ़ैक्ट्री सिस्टम से नई कंप्लेंट आते ही लाल रंग का NEW COMPLAINT RECEIVED पेज पहले की तरह तुरंत खुलेगा।
+
+स्मूथ TV परफ़ॉर्मेंस के लिए ऑप्टिमाइज़ेशन:
+
+तीनों अलर्ट के लिए एक ही हल्का HTML टेबल-लेआउट रीयूज़ किया गया है (ज़्यादा DOM लोड, ब्लर या भारी CSS एनीमेशन नहीं), जिससे Android 9 टीवी पर कोई लैग या ब्लिंक नहीं होगा।
+
+अगर एक साथ 2–3 नोटिफिकेशन आ जाएँ, तो वे ऑटो क्यू (alertQueue) में लगकर एक के बाद एक साफ़ दिखेंगे और आवाज़ें आपस में नहीं टकराएँगी।
+
+पिछले वर्ज़न में बैकग्राउंड डेटा अपडेट होने पर काउंटडाउन टाइमर रुकने का एक छोटा बग था, वह भी इसमें फ़िक्स कर दिया गया है।
+
+अपडेट और तुरंत टेस्ट करने का तरीका
+ऊपर दी गई index.html डाउनलोड करें और GitHub रिपॉजिटरी gsingh2911/cooler-craft-pro-tv-dashboard- में पुरानी फ़ाइल को रिप्लेस करके Commit changes कर दें।
+
+1–2 मिनट बाद टीवी Chrome में यह लिंक खोलें:
+[https://gsingh2911.github.io/cooler-craft-pro-tv-dashboard-/?v=20](https://gsingh2911.github.io/cooler-craft-pro-tv-dashboard-/?v=20)
+
+हेडर में HUD v20 कन्फ़र्म करें और नीचे-दाएँ CLICK TO ENABLE & TEST VOICE ALARM पर एक बार क्लिक करके ऑडियो अनलॉक कर लें।
+
+तीनों नोटिफिकेशन 1 क्लिक में टेस्ट करें:
+
+नई कंप्लेंट (लाल): DEALER COMPLAINTS RADAR के OPEN: बैज पर क्लिक करें (या कीबोर्ड पर V दबाएँ)।
+
+कंप्लेंट फ़िक्स (हरा): COOLER ASSEMBLY LINE के T: | P: बैज पर क्लिक करें (या कीबोर्ड पर X दबाएँ)।
+
+डीलर सेल डेट (नीला): DEALER DISPATCHES के T: | P: बैज पर क्लिक करें (या कीबोर्ड पर S दबाएँ)।
+
+Koi complaint agar fix hota Hai uska bhi to notification aana chahie
+
+Haan, complaint fix hone par notification aana zaroori hai — aur v20 mein ek chhota gap tha jiski wajah se kuch fixed tickets par alert miss ho sakta tha (FIXED, REPAIRED, SOLVED, DELIVERED jaise status aur 80 tickets ki limit ki wajah se).
+
+Maine index.html (HUD v21) mein isko poori tarah pakka kar diya hai:
+
+HTML icon
+index
+ HTML 
+HUD v21 mein kya upgrade kiya hai
+Har Fixed Status Detect Hoga: Ab ticket ka status FIXED, REPAIRED, COMPLETED, RESOLVED, CLOSED, DONE, SOLVED, DELIVERED ya REPLACED mein se kuch bhi ho, turant green COMPLAINT FIXED full-screen notification page khulega.
+
+Voice + Success Chime: Complaint fix hote hi pleasant success chime bajega aur TV bol kar batayega — customer ka naam, item/model, serial number aur kis technician ne fix kiya.
+
+Ticket Limit 80 se 250: serviceTickets ki limit badha kar 250 kar di hai taaki koi bhi naya ya abhi-abhi fix hua ticket Firestore ki limit ki wajah se cut na ho, aur duplicate alert bhi na aaye.
+
+Update aur test karne ke steps
+Upar se index.html download karein aur apne GitHub repo gsingh2911/cooler-craft-pro-tv-dashboard- mein purani index.html ko replace karke Commit changes kar dein.
+
+1–2 minute baad TV Chrome mein ye link kholein:
+[https://gsingh2911.github.io/cooler-craft-pro-tv-dashboard-/?v=21](https://gsingh2911.github.io/cooler-craft-pro-tv-dashboard-/?v=21)
+
+Header mein HUD v21 dikhne ke baad neeche-daayein CLICK TO ENABLE & TEST VOICE ALARM par ek baar click kar dein.
+
+Live test: COOLER ASSEMBLY LINE ke T: | P: badge par click karein (ya keyboard par X dabayein) — turant green COMPLAINT FIXED popup aur voice alert chal kar dikh jayega. Iske baad apne app mein koi bhi ek open complaint ko fix/complete mark karke dekh lein, TV par apne-aap reflect ho jayega.
+
+Aur workload balance cooler fitting person ka bhi nahin a Raha
+
+v21 mein workload panel sirf serviceTickets (technicianName) ko read kar raha tha, coolers collection ke fitting person (fitter / fitterName) ko count nahi kar raha tha.
+
+Maine index.html (HUD v22) mein isko fix kar diya hai — ab Analytics tab (Slide 2) mein Cooler Fitters aur Service Technicians dono ka live workload balance side-by-side dikhega:
+
+HTML icon
+index
+ HTML 
+Left Side — COOLER FITTERS (Today / Total): Har cooler fitting person (fitter, fitterName, assembledBy, workerName) ka naam, aaj kitne cooler fit kiye (T:), total units (U), aur live workload bar dikhega taaki turant pata chale kis par zyada load hai aur kaun free hai.
+
+Right Side — SERVICE TECHS (Open / Done): Har service technician ke Open aur Done tickets aur unka live load bar dikhega.
+
+Accurate History (150 Coolers): coolers listener ki limit 25 se badha kar 150 kar di hai taaki fitting person ka poora workload count sahi aaye (bina TV ko slow kiye, change-only mode mein).
+
+Header Badge: Workload panel ke top-right mein live count (X FITTERS | Y TECHS) bhi dikhega.
+
+Update karne ke steps
+Upar di gayi index.html download karein aur apne GitHub repo gsingh2911/cooler-craft-pro-tv-dashboard- mein purani index.html ko replace karke Commit changes kar dein.
+
+1–2 minute baad TV Chrome mein ye link kholein:
+[https://gsingh2911.github.io/cooler-craft-pro-tv-dashboard-/?v=22](https://gsingh2911.github.io/cooler-craft-pro-tv-dashboard-/?v=22)
+
+Header mein HUD v22 dikhne ke baad Analytics tab par click karein — ab aapko cooler fitting persons aur service technicians dono ka workload balance saaf dikh jayega.
+
+Limit mat rakho Jaise Jaise update aaya vaise vaise vah update Ho jab update Aaye tabhi update hai aur jo last date ka jo bhi kam hai previous workload ka alag colum banaa lo aur dispatch ka jo hai jitne dealer se unke Naam utna unit agar aaj ke date per kuchh sel Nahin hua hai ya dispatch Nahin hua Hai to usko zero dikhao Jo previous wala jo hai use per Jo sel hua Hai dispatch hua Hai uska alag reflect alag reflect karo
+
+Maine index.html (HUD v23) mein aapki teeno requirements update kar di hain:
+
+HTML icon
+index
+ HTML 
+HUD v23 mein kya badla gaya hai
+No Limit + Sirf Update par Sync: Firestore listeners (dispatches, coolers, serviceTickets, replacementInventory, testPanelTelemetry) se .limit() poori tarah hata diya hai. Ab koi bhi record cut nahi hoga, aur docChanges() check ki wajah se screen sirf tabhi update hogi jab koi naya update aayega (zero blink, zero extra load).
+
+Previous Workload ka Alag Column (Analytics Tab): Fitter & Tech Workload Balance panel mein ab dono ke liye alag columns hain:
+
+Cooler Fitters: FITTER | TODAY | PREV — aaj ka kaam TODAY column mein aur pichli dates ka kaam alag PREV column mein dikhega (aaj koi kaam nahi hua toh 0).
+
+Service Techs (O/D): TECH | TODAY | PREV — aaj ke Open/Done aur pichle dinon ke Open/Done bilkul alag columns mein dikhenge.
+
+Dealer Dispatch & Sale — Today (0 agar kuch nahi) vs Previous Alag:
+
+Analytics Tab (DEALER DISPATCH & SALES): Har dealer ka naam aur 3 alag columns — TODAY DSP, PREV DSP, aur SALE (T/P). Agar aaj kisi dealer ka koi dispatch ya sale nahi hua hai toh 0 U / 0 saaf dikhega, aur pichli date ka dispatch/sale alag column mein reflect hoga.
+
+Command Tab (DEALER DISPATCHES): Agar aaj koi dispatch nahi hua hai toh upar seedha TODAY: 0 Units Dispatched Today dikhega aur uske neeche PREVIOUS DATE DISPATCHES alag section mein date ke saath dikhenge.
+
+Update karne ke steps
+Upar se index.html download karein aur apne GitHub repo gsingh2911/cooler-craft-pro-tv-dashboard- mein purani index.html ko replace karke Commit changes kar dein.
+
+1–2 minute baad TV Chrome mein ye link kholein:
+[https://gsingh2911.github.io/cooler-craft-pro-tv-dashboard-/?v=23](https://gsingh2911.github.io/cooler-craft-pro-tv-dashboard-/?v=23)
+
+Header mein HUD v23 check karein, phir Command aur Analytics dono tabs dekh lein.
+
+Nitish Singh ke naam per Kai sare Hain Nitish Singh ho gaya Nitish Kumar Singh hoga yah ek hi person hai
+
+Aur jo service ticket link bolkar a raha hai by default Nitish Singh mein kar do wah jo stock hai wah 40 kiyon dikha raha hai actually mein jo spare parts available hai yah ek hi hai teesra wala photo Dekho Khali ek hi stock available hai to usmein 40 stock kyon dikha raha hai
+
+40 stock kyun dikha raha tha:
+Aapke main app ke PARTS STOCK page par "Bound parts automatically hidden" logic laga hai. Firestore ke replacementInventory mein total 40 records hain, jinmein se 39 parts already coolers, service tickets ya dispatch replacements mein bind/issue ho chuke hain, aur sirf 1 part (PRT-STAR-44MM-032026-001 — H frame motor 44 mm) free available hai. Purana TV dashboard bound parts ko filter kiye bina seedhe total 40 dikha raha tha.   
+JPG
+
+Maine dono issues index.html (HUD v24) mein fix kar diye hain:
+
+HTML icon
+index
+ HTML 
+HUD v24 mein kya fix kiya gaya hai
+Nitish Singh + Service Ticket Linked Merge: Ab NITISH SINGH, Nitish Singh, Nitesh Kumar Singh, Nitish Kumar Singh aur Service Ticket Linked — ye sab automatically ek hi person Nitish Singh mein merge ho jayenge (aapke photo ke data ke hisaab se seedha Today: 1, Prev: 8 dikhega), aur baaki sabhi staff ke ALL CAPS / small letters duplicates (GANGA SINGH vs Ganga Singh) bhi merge ho jayenge.
+
+Exact Free Stock Count (1 Free | 39 Bound): Ab TV dashboard bhi aapke main app ki tarah coolers, serviceTickets aur dispatches mein bind ho chuke parts ko automatically hide karega.
+
+01 // PARTS STOCK aur Free Stock card mein ab asli available stock (1) dikhega aur side mein bound count (39 Bound) likha aayega.
+
+Critical Spare Parts Radar mein ab ALL 40 SPARE PARTS HEALTHY ki jagah red LOW FREE STOCK ALERT aur asli available part (H frame motor 44 mm • PRT-STAR-44MM-032026-001) saaf dikhega.
+
+
+JPG
+Update karne ke steps
+Upar se index.html download karein aur apne GitHub repo gsingh2911/cooler-craft-pro-tv-dashboard- mein purani index.html ko replace karke Commit changes kar dein.
+
+1–2 minute baad TV Chrome mein ye link kholein:
+[https://gsingh2911.github.io/cooler-craft-pro-tv-dashboard-/?v=24](https://gsingh2911.github.io/cooler-craft-pro-tv-dashboard-/?v=24)
+
+Header mein HUD v24 confirm karke Analytics tab check kar lein.
+
+Jo abhi update aaya hai ismein vah already bounded hai ya to yah kar sakte hain Jo unbounded motor hai yah Jo pump hai aur spare parts mein jo products added hai wah as main dekhe Jo unbounded product Hai vahi dekhna hai
+
+v24 mein GEET-20261010-... aur COOLSHINE-... jaise already bound parts isliye free dikh rahe the kyunki service tickets aur dispatches mein unka code poori string ke andar (jaise "Rotary switch (GEET-20261010-5701)") save hota hai, aur purana filter sirf shuru ka text match kar raha tha.   
+JPG
+
+Maine index.html (HUD v25) update kar di hai — ab sirf Unbound (Free) Motors, Unbound Pumps aur Unbound Spare Parts hi dikhenge, koi bhi bound ya defective product nahi dikhega:
+
+HTML icon
+index
+ HTML 
+HUD v25 mein kya upgrade kiya gaya hai
+Strict Bound Filter (0 Bound Items): Ab coolers, serviceTickets (replacementList, replacementPartSn, defectiveList) aur dispatches (replacements, scannedItems) ke har record ke andar full-code matching hoti hai. Jis bhi part, motor ya pump ka serial/code kahin bhi bind ya issue ho chuka hai (ya defective/fail hai), wo automatically hide ho jayega.
+
+Live Unbound Motors + Pumps + Spares: Dashboard ab motors, outsourcedMotors, pumps aur replacementInventory — chaaron collections ko change-only mode mein live track karta hai.
+
+Clear Breakdown Har Jagah:
+
+01 // UNBOUND STOCK aur Left Tower ke Free Stock card par total unbound count ke saath seedha M:X | P:Y | S:Z (Motors, Pumps, Spares) dikhega.
+
+Analytics Tab (UNBOUND FREE STOCK) mein har unbound product apne badge (MOTOR, PUMP, SPARE), model/brand naam aur serial/part code ke saath clean table mein dikhega.
+
+Update karne ke steps
+Upar se index.html download karein aur apne GitHub repo gsingh2911/cooler-craft-pro-tv-dashboard- mein purani index.html ko replace karke Commit changes kar dein.
+
+1–2 minute baad TV Chrome mein ye link kholein:
+[https://gsingh2911.github.io/cooler-craft-pro-tv-dashboard-/?v=25](https://gsingh2911.github.io/cooler-craft-pro-tv-dashboard-/?v=25)
+
+Header mein HUD v25 confirm karein aur Analytics tab mein UNBOUND FREE STOCK check kar lein.
+
+इसमें MP4 ऐड करने का भी ऑप्शन दे दो।
+
+मैंने index.html (HUD v26) में MP4 वीडियो एड का पूरा सपोर्ट जोड़ दिया है — अब आप HTML बैनर और फ़ोटो के साथ-साथ फुल-स्क्रीन .mp4 / .webm वीडियो भी सीधे टीवी पर चला सकते हैं।
+
+HTML icon
+index
+ HTML 
+HUD v26 में MP4 के लिए क्या-क्या नया है
+2 आसान तरीक़े से MP4 जोड़ें (Ad बटन में):
+
+लिंक / फ़ाइलनाम से (Permanent): अपनी .mp4 फ़ाइल (जैसे promo.mp4) GitHub रिपॉजिटरी में अपलोड करके Ad Links बॉक्स में promo.mp4 (या कोई भी डायरेक्ट https://.../video.mp4 लिंक) लिख दें — यह टीवी रीस्टार्ट होने के बाद भी सेव रहेगा।
+
++ Pick Local MP4 File बटन से (Instant): बिना अपलोड किए सीधे टीवी/USB/PC से कोई भी लोकल MP4 वीडियो चुनकर तुरंत चला सकते हैं (यह करंट सेशन के लिए प्ले होगा)।
+
+Smart TV Auto-Play + Audio कंट्रोल: Ad सेटिंग्स में Mute MP4 Video Audio का चेकबॉक्स दिया है (डिफ़ॉल्ट ON, ताकि Android 9 टीवी Chrome कभी वीडियो ऑटो-प्ले ब्लॉक न करे)। अगर आप अनम्यूट करके चलाएँ और ब्राउज़र ब्लॉक करे, तो वह अपने-आप म्यूट होकर प्ले हो जाएगा।
+
+पूरा वीडियो चलने के बाद अगली स्लाइड: Wait for full MP4 video to finish ऑन रहने पर Auto:SMART मोड में वीडियो बीच में नहीं कटेगा — पूरा MP4 ख़त्म होते ही अगली स्लाइड पर स्विच होगा (और अगर Auto:OFF है तो वीडियो लगातार लूप होगा)।
+
+क्लीन मेमोरी और लाइव अलर्ट प्रायोरिटी: जैसे ही कोई नई कंप्लेंट, कंप्लेंट फ़िक्स या डीलर सेल डेट का अलर्ट आएगा, MP4 वीडियो तुरंत पॉज़ और क्लियर हो जाएगा ताकि वॉयस अलार्म साफ़ सुनाई दे और टीवी हैंग न हो।
+
+अपडेट करने के स्टेप्स
+ऊपर दी गई index.html फ़ाइल डाउनलोड करें और अपने GitHub रिपॉजिटरी gsingh2911/cooler-craft-pro-tv-dashboard- में पुरानी index.html को रिप्लेस करके Commit changes कर दें।
+
+अगर परमानेंट MP4 चलाना है तो अपनी वीडियो फ़ाइल (जैसे promo.mp4, 25 MB से कम) भी उसी रिपॉजिटरी में अपलोड कर दें।
+
+1–2 मिनट बाद टीवी में यह लिंक खोलें:
+[https://gsingh2911.github.io/cooler-craft-pro-tv-dashboard-/?v=26](https://gsingh2911.github.io/cooler-craft-pro-tv-dashboard-/?v=26)
+
+हेडर में HUD v26 कन्फ़र्म करें, Ad बटन खोलें, अपना MP4 लिंक डालें (या + Pick Local MP4 File चुनें), Save Settings दबाएँ और Promo टैब पर टेस्ट कर लें।
+
+एक कोड ऐसा बना दो कि मैं मोबाइल से इसको अपडेट कर सकूं, जैसे ऐड प्रमोशन ऑप्शन में ऐड अपलोड कर सकूं फोन से और जो चीज दिखाना है वो चीज दिखा सकूं डैशबोर्ड में ऑन-ऑफ बटन, एक तरीके से कंट्रोल टाइप।
+
+मैंने आपके टीवी डैशबोर्ड को फ़ोन से लाइव कंट्रोल करने के लिए दोनों फ़ाइलें तैयार कर दी हैं — एक नया remote.html (मोबाइल रिमोट ऐप) और अपडेटेड index.html (HUD v27) (जो फ़ोन के हर कंट्रोल को 1–2 सेकंड में टीवी पर रिफ़्लेक्ट करेगा)।
+
+1. मोबाइल रिमोट ऐप (remote.html):
+
+HTML icon
+remote
+ HTML 
+2. अपडेटेड टीवी डैशबोर्ड (index.html — HUD v27):
+
+HTML icon
+index
+ HTML 
+मोबाइल रिमोट (remote.html) से आप क्या-क्या कंट्रोल कर सकते हैं
+Remote टैब (लाइव टीवी कंट्रोल):
+
+Slide Switch: फ़ोन से एक टैप में टीवी को Command, Analytics, या Promo / Ads स्क्रीन पर स्विच करें।
+
+Quick ON/OFF: Auto-Slide, TV Voice Alarm, HUD Dark / Daylight White Theme, और भाषा (EN / HI / TE) सीधे फ़ोन से बदलें।
+
+Live TV Announcement: फ़ोन से कोई भी नोटिस लिखकर Broadcast on TV Now दबाएँ — वह तुरंत फुल-स्क्रीन टीवी पर दिखेगा और आवाज़ के साथ अनाउंस होगा।
+
+PIN Lock: अनधिकृत बदलाव रोकने के लिए 4-डिजिट PIN लॉक लगा है (डिफ़ॉल्ट PIN: 1234)।
+
+Panels टैब (जो चीज़ दिखाना है वही दिखाएँ — ON/OFF स्विच):
+
+Left Telemetry Tower (Gauge & KPIs)
+
+4-Stage Factory Flow Pipeline
+
+Dealer Dispatches Panel
+
+ESP32 Live Test Bench
+
+Cooler Assembly Line
+
+Dealer Complaints Radar
+
+Live Alert Popups (Complaint / Fixed / Sale)
+
+Bottom Live Ticker Bar
+
+किसी भी पैनल को OFF करते ही टीवी का बाकी लेआउट अपने-आप फ़ुल-विड्थ में एडजस्ट हो जाएगा।
+
+Ads टैब (फ़ोन से ऐड अपलोड और मैनेज करें):
+
++ Upload Photo: फ़ोन गैलरी/कैमरे से फ़ोटो चुनें — यह अपने-आप कंप्रेस होकर सीधे Firestore (tvAds) में सेव होगी और तुरंत टीवी पर दिख जाएगी।
+
++ Upload MP4: फ़ोन से MP4 वीडियो अपलोड करें (Firebase Storage के ज़रिए लाइव % प्रोग्रेस बार के साथ), या सीधे GitHub फ़ाइलनाम/लिंक (जैसे promo.mp4 या heatrix-urus-tv-fixed.html) जोड़ें।
+
+हर एड के सामने Play (अभी टीवी पर चलाएँ), ON/OFF स्विच (डिलीट किए बिना छुपाएँ), और Delete बटन हैं।
+
+नीचे से Promo Headline, Sub-Text, Fill Screen, Mute Video, Wait for Full MP4 और तीनों स्लाइड्स के सेकंड भी सेट कर सकते हैं।
+
+Targets टैब: आज के Assembly, QC Pass और Dispatch टारगेट्स सीधे फ़ोन से अपडेट करें।
+
+सेटअप कैसे करें (2 मिनट में)
+ऊपर दी गई index.html और remote.html दोनों फ़ाइलें डाउनलोड करें और अपने GitHub रिपॉजिटरी gsingh2911/cooler-craft-pro-tv-dashboard- में अपलोड करके Commit changes कर दें।
+
+टीवी में खोलें:
+[https://gsingh2911.github.io/cooler-craft-pro-tv-dashboard-/?v=27](https://gsingh2911.github.io/cooler-craft-pro-tv-dashboard-/?v=27) (हेडर में HUD v27 दिखना चाहिए)
+
+अपने मोबाइल फ़ोन में खोलें:
+[https://gsingh2911.github.io/cooler-craft-pro-tv-dashboard-/remote.html](https://gsingh2911.github.io/cooler-craft-pro-tv-dashboard-/remote.html)
+
+फ़ोन में PIN 1234 डालें और Chrome मेनू से Add to Home screen कर लें — यह आपके फ़ोन में बिल्कुल एक टीवी रिमोट ऐप की तरह काम करेगा।
+
+(नोट: अगर फ़ोन से MP4 अपलोड करते समय Storage blocked एरर आए, तो Firebase Console → Storage → Rules में tv_ads फ़ोल्डर के लिए write अनुमति चालू कर दें; फ़ोटो अपलोड और बाकी सभी ON/OFF कंट्रोल बिना Storage के भी सीधे Firestore से चलेंगे।)
+
+// Import the functions you need from the SDKs you need
+
+import { initializeApp } from "firebase/app";
+
+import { getAnalytics } from "firebase/analytics";
+
+// TODO: Add SDKs for Firebase products that you want to use
+
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+
+
+// Your web app's Firebase configuration
+
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+
+const firebaseConfig = {
+
+apiKey: "AIzaSyC0Zqa-1rQn0CeETa3ce_jKsmBkL65eYCQ",
+
+authDomain: "sridevi-tv-remote.firebaseapp.com",
+
+databaseURL: "https://sridevi-tv-remote-default-rtdb.firebaseio.com",
+
+projectId: "sridevi-tv-remote",
+
+storageBucket: "sridevi-tv-remote.firebasestorage.app",
+
+messagingSenderId: "839328470277",
+
+appId: "1:839328470277:web:9f7d062d8e52437e47d36c",
+
+measurementId: "G-DN6P5SNFKD"
+
+};
+
+
+
+// Initialize Firebase
+
+const app = initializeApp(firebaseConfig);
+
+const analytics = getAnalytics(app); Storage allow नहीं हो रहा है। एक्चुअली वेबसाइट उसमें होस्ट हो गया था तो GitHub का भी ऐड कर दिया हूं उसमें।
+
+Firebase Storage allow na hone ki sabse common wajah Blaze (pay-as-you-go) plan / Storage bucket activation hoti hai — naye Firebase projects mein kai baar bina billing/bucket setup ke direct MP4 upload block ho jata hai. Lekin aapka kaam bilkul nahi rukega kyunki GitHub Pages pehle se live hai.
+
+Maine aapke naye sridevi-tv-remote config (appId: 1:839328470277:web:9f7d062d8e52437e47d36c, databaseURL aur measurementId) ke saath dono files update kar di hain:
+
+HTML icon
+index
+ HTML 
+HTML icon
+remote
+ HTML 
+MP4 & Ad chalane ka sabse aasan tarika (Storage ke bina)
+GitHub mein MP4 upload karein: Apni .mp4 file (jaise promo.mp4) GitHub repo ke root mein commit kar dein (kyunki aapne GitHub Pages par host kiya hai, wahan se direct stream ho jayegi).
+
+remote.html → Ads tab mein link daalein: Or Add Link / GitHub File box mein promo.mp4 (ya heatrix-urus-tv-fixed.html) likh kar Add dabayein — Play dabate hi TV par full-screen chalne lagega.
+
+Photos ke liye: + Upload Photo abhi bhi bina Storage ke directly Firestore (tvAds) mein compress hokar sync hoga.
+
+Firestore Rules check (sridevi-tv-remote)
+Agar mobile remote se toggles/ads save karne mein permission error aaye, toh Firebase Console → Firestore Database → Rules mein ye rakhein:
+
+JavaScript
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /tvControl/{docId} { allow read, write: if true; }
+    match /tvAds/{docId} { allow read, write: if true; }
+  }
+}
+Deploy
+Dono nayi index.html aur remote.html GitHub repo mein commit kar dein, phir TV par ?v=28 (ya naya query param) aur phone par remote.html open karke test kar lein.
+
+Limit reached. Some features aren't available.
+You can keep chatting until your usage limit resets on 1 Jan. Upgrade for higher limits and more.
+
+Limit reached. Resets at 1 Jan
+Limit reached · Resets at 1 Jan
+See usage
+Upgrade
+
+
+
+
+
+Gemini is AI and can make mistakes.
+
+Analysing
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,7 +481,7 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <meta name="referrer" content="no-referrer" />
-  <title>CoolerCraft Pro - Mission Control TV v27 (Mobile Remote Controlled)</title>
+  <title>CoolerCraft Pro - Mission Control TV v28 (Dual Firebase Remote)</title>
   <script>
     if (location.protocol === "http:" || location.protocol === "https:") {
       var ml = document.createElement("link");
@@ -945,7 +1416,7 @@
                   </svg>
                 </span>
                 <span style="display:inline-block;vertical-align:middle;max-width:calc(100% - 44px);">
-                  <div class="brand-title">SRI DEVI ENTERPRISES <span class="v-tag mono">HUD v27</span><span id="health-pill" class="health-pill mono">100% OK</span></div>
+                  <div class="brand-title">SRI DEVI ENTERPRISES <span class="v-tag mono">HUD v28</span><span id="health-pill" class="health-pill mono">100% OK</span></div>
                   <div class="brand-sub mono">
                     <span class="live-dot"></span><span id="sync-status" style="color:#6ee7b7;font-weight:700;">Mission Control Connecting...</span>
                   </div>
@@ -1272,8 +1743,20 @@
       measurementId: "G-DWXEQQVSZR"
     };
 
+    var remoteFirebaseConfig = {
+      apiKey: "AIzaSyC0Zqa-1rQn0CeETa3ce_jKsmBkL65eYCQ",
+      authDomain: "sridevi-tv-remote.firebaseapp.com",
+      databaseURL: "https://sridevi-tv-remote-default-rtdb.firebaseio.com",
+      projectId: "sridevi-tv-remote",
+      storageBucket: "sridevi-tv-remote.firebasestorage.app",
+      messagingSenderId: "839328470277",
+      appId: "1:839328470277:web:9f7d062d8e52437e47d36c",
+      measurementId: "G-DN6P5SNFKD"
+    };
+
     var appInitOk = false;
     var db = null;
+    var remoteDb = null;
     try {
       if (!firebase.apps.length) {
         firebase.initializeApp(firebaseConfig);
@@ -1283,6 +1766,14 @@
     } catch (e) {
       document.getElementById("sync-status").textContent = "Init err: " + String(e);
     }
+    try {
+      var rApp = null;
+      for (var ai = 0; ai < firebase.apps.length; ai++) {
+        if (firebase.apps[ai].name === "tvRemote") { rApp = firebase.apps[ai]; break; }
+      }
+      if (!rApp) rApp = firebase.initializeApp(remoteFirebaseConfig, "tvRemote");
+      remoteDb = rApp.firestore();
+    } catch (e2) {}
 
     var state = {
       dispatches: [],
@@ -3137,8 +3628,9 @@
     }
 
     function attachMobileRemoteListeners() {
+      if (!remoteDb) return;
       try {
-        var unsubCtrl = db.collection("tvControl").doc("main").onSnapshot(function(doc) {
+        var unsubCtrl = remoteDb.collection("tvControl").doc("main").onSnapshot(function(doc) {
           if (!doc || !doc.exists) return;
           var d = doc.data() || {};
 
@@ -3272,7 +3764,7 @@
       } catch (e) {}
 
       try {
-        var unsubAds = db.collection("tvAds").onSnapshot(function(snap) {
+        var unsubAds = remoteDb.collection("tvAds").onSnapshot(function(snap) {
           var rows = [];
           for (var i = 0; i < snap.docs.length; i++) {
             rows.push(mergeObj({ id: snap.docs[i].id }, snap.docs[i].data()));
