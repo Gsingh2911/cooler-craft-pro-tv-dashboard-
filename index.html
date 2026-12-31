@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,7 +10,7 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <meta name="referrer" content="no-referrer" />
-  <title>CoolerCraft Pro - Mission Control TV v28 (Dual Firebase Remote)</title>
+  <title>CoolerCraft Pro - Mission Control TV v29 (Universal Auto-Framing HUD)</title>
   <script>
     if (location.protocol === "http:" || location.protocol === "https:") {
       var ml = document.createElement("link");
@@ -38,10 +37,13 @@
 
     /* MAIN VIEWPORT SHELL */
     .tv-wrap {
-      width: 100%;
-      height: 100%;
+      position: relative;
+      width: 1280px;
+      height: 720px;
       padding: 6px;
       overflow: hidden;
+      transform-origin: 0 0;
+      will-change: transform;
     }
     table.root-tbl {
       width: 100%;
@@ -654,11 +656,14 @@
       overflow: hidden;
     }
     .cmp-frame {
-      width: 100%;
-      height: 100%;
+      position: relative;
+      width: 1248px;
+      height: 688px;
       border-collapse: separate;
       border-spacing: 0 10px;
       table-layout: fixed;
+      transform-origin: 0 0;
+      will-change: transform;
     }
     .cmp-hdr {
       background: #dc2626;
@@ -946,7 +951,7 @@
                   </svg>
                 </span>
                 <span style="display:inline-block;vertical-align:middle;max-width:calc(100% - 44px);">
-                  <div class="brand-title">SRI DEVI ENTERPRISES <span class="v-tag mono">HUD v28</span><span id="health-pill" class="health-pill mono">100% OK</span></div>
+                  <div class="brand-title">SRI DEVI ENTERPRISES <span class="v-tag mono">HUD v29</span><span id="health-pill" class="health-pill mono">100% OK</span></div>
                   <div class="brand-sub mono">
                     <span class="live-dot"></span><span id="sync-status" style="color:#6ee7b7;font-weight:700;">Mission Control Connecting...</span>
                   </div>
@@ -2323,6 +2328,8 @@
           var vid = document.getElementById("ad-video");
           if (vid) {
             vid.muted = Boolean(state.ads.muteVideo);
+            vid.onloadedmetadata = function() { autoFrameVideoElement(vid); };
+            autoFrameVideoElement(vid);
             if (shouldWaitFull) {
               adVideoPlayingFull = true;
               vid.onended = function() {
@@ -3395,6 +3402,7 @@
         ifr.style.width = vw + "px";
         ifr.style.height = vh + "px";
       }
+      autoFrameDashboard();
       if (vid) {
         vid.setAttribute("width", String(vw));
         vid.setAttribute("height", String(vh));
@@ -3465,9 +3473,70 @@
     }
 
     document.getElementById("btn-fullscreen").addEventListener("click", toggleFullScreen);
-    document.addEventListener("fullscreenchange", function() { updateFullScreenBtn(); syncAdViewportSize(); });
-    document.addEventListener("webkitfullscreenchange", function() { updateFullScreenBtn(); syncAdViewportSize(); });
-    window.addEventListener("resize", syncAdViewportSize);
+    var BASE_W = 1280;
+    var BASE_H = 720;
+    var frameRafId = null;
+
+    function applyTvFrameNow() {
+      frameRafId = null;
+      var vw = window.innerWidth || document.documentElement.clientWidth || BASE_W;
+      var vh = window.innerHeight || document.documentElement.clientHeight || BASE_H;
+      var scale = Math.min(vw / BASE_W, vh / BASE_H);
+      if (!isFinite(scale) || scale <= 0) scale = 1;
+      var offX = Math.max(0, (vw - BASE_W * scale) / 2);
+      var offY = Math.max(0, (vh - BASE_H * scale) / 2);
+
+      var wrap = document.querySelector(".tv-wrap");
+      if (wrap) {
+        wrap.style.width = BASE_W + "px";
+        wrap.style.height = BASE_H + "px";
+        wrap.style.transform = "translate(" + offX.toFixed(2) + "px, " + offY.toFixed(2) + "px) scale(" + scale.toFixed(4) + ")";
+      }
+
+      var cmpFrame = document.querySelector(".cmp-frame");
+      if (cmpFrame) {
+        var cw = BASE_W - 32;
+        var ch = BASE_H - 32;
+        var cScale = Math.min(vw / cw, vh / ch);
+        if (!isFinite(cScale) || cScale <= 0) cScale = 1;
+        var cOffX = Math.max(0, (vw - cw * cScale) / 2);
+        var cOffY = Math.max(0, (vh - ch * cScale) / 2);
+        cmpFrame.style.width = cw + "px";
+        cmpFrame.style.height = ch + "px";
+        cmpFrame.style.transform = "translate(" + cOffX.toFixed(2) + "px, " + cOffY.toFixed(2) + "px) scale(" + cScale.toFixed(4) + ")";
+      }
+    }
+
+    function autoFrameDashboard() {
+      if (typeof requestAnimationFrame === "function") {
+        if (frameRafId) cancelAnimationFrame(frameRafId);
+        frameRafId = requestAnimationFrame(applyTvFrameNow);
+      } else {
+        applyTvFrameNow();
+      }
+    }
+
+    function autoFrameVideoElement(vid) {
+      if (!vid) return;
+      var vw = window.innerWidth || document.documentElement.clientWidth || BASE_W;
+      var vh = window.innerHeight || document.documentElement.clientHeight || BASE_H;
+      var nw = vid.videoWidth || 0;
+      var nh = vid.videoHeight || 0;
+      if (!nw || !nh) {
+        vid.style.objectFit = state.ads.fillScreen ? "cover" : "contain";
+      } else {
+        var vr = nw / nh;
+        var sr = vw / vh;
+        var diff = Math.abs(vr - sr) / Math.max(vr, sr);
+        vid.style.objectFit = (diff > 0.35 || !state.ads.fillScreen) ? "contain" : "cover";
+      }
+      vid.style.width = vw + "px";
+      vid.style.height = vh + "px";
+    }
+
+    document.addEventListener("fullscreenchange", function() { updateFullScreenBtn(); autoFrameDashboard(); syncAdViewportSize(); });
+    document.addEventListener("webkitfullscreenchange", function() { updateFullScreenBtn(); autoFrameDashboard(); syncAdViewportSize(); });
+    window.addEventListener("resize", function() { autoFrameDashboard(); syncAdViewportSize(); });
 
     document.getElementById("btn-theme").addEventListener("click", function() {
       state.lightMode = !state.lightMode;
@@ -3723,6 +3792,7 @@
     applyTheme();
     applyLang();
     applyVisibility();
+    autoFrameDashboard();
     startLiveChangeListeners();
   </script>
 </body>
