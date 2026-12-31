@@ -1,0 +1,3707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#060b14" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>CoolerCraft Pro - Mission Control TV v27 (Mobile Remote Controlled)</title>
+  <script>
+    if (location.protocol === "http:" || location.protocol === "https:") {
+      var ml = document.createElement("link");
+      ml.rel = "manifest";
+      ml.href = "manifest.json";
+      document.head.appendChild(ml);
+    }
+  </script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #060b14;
+      color: #f1f5f9;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    .mono { font-family: Consolas, Menlo, Monaco, monospace; }
+
+    /* MAIN VIEWPORT SHELL */
+    .tv-wrap {
+      width: 100%;
+      height: 100%;
+      padding: 6px;
+      overflow: hidden;
+    }
+    table.root-tbl {
+      width: 100%;
+      height: 100%;
+      border-collapse: separate;
+      border-spacing: 0 6px;
+      table-layout: fixed;
+    }
+
+    /* HUD PANEL BASE */
+    .hud-card {
+      background: #0c1424;
+      border: 1px solid #1e3252;
+      border-radius: 10px;
+      vertical-align: top;
+      overflow: hidden;
+    }
+    .hud-top-cyan { border-top: 3px solid #38bdf8; }
+    .hud-top-amber { border-top: 3px solid #f59e0b; }
+    .hud-top-emerald { border-top: 3px solid #10b981; }
+    .hud-top-rose { border-top: 3px solid #f43f5e; }
+    .hud-top-indigo { border-top: 3px solid #818cf8; }
+
+    /* TOP COMMAND BAR */
+    .cmd-bar {
+      background: #0a1220;
+      border: 1px solid #1e3a5f;
+      border-bottom: 2px solid #0ea5e9;
+      border-radius: 10px;
+      padding: 4px 10px;
+      vertical-align: middle;
+      overflow: hidden;
+    }
+    .hdr-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .logo-badge {
+      display: inline-block;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: #0284c7;
+      border: 1px solid #38bdf8;
+      text-align: center;
+      line-height: 30px;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+    .brand-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 0.05em;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 9px;
+      color: #7dd3fc;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .v-tag {
+      display: inline-block;
+      background: #0369a1;
+      color: #e0f2fe;
+      border: 1px solid #38bdf8;
+      border-radius: 4px;
+      padding: 0 5px;
+      font-size: 9px;
+      font-weight: 800;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+    .health-pill {
+      display: inline-block;
+      background: #064e3b;
+      color: #6ee7b7;
+      border: 1px solid #10b981;
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 9px;
+      font-weight: 800;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .health-warn { background: #451a03; color: #fde68a; border-color: #f59e0b; }
+    .health-crit { background: #4c0519; color: #fda4af; border-color: #f43f5e; }
+    .live-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    /* HEADER CONTROLS */
+    .ctrl-grp {
+      display: inline-block;
+      background: #111d33;
+      border: 1px solid #233b61;
+      border-radius: 7px;
+      padding: 2px;
+      vertical-align: middle;
+      margin-right: 3px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #0ea5e9;
+      color: #ffffff;
+    }
+    .ctl-btn {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1px solid #233b61;
+      background: #111d33;
+      color: #e2e8f0;
+      cursor: pointer;
+      vertical-align: middle;
+      margin-right: 2px;
+    }
+    .ctl-btn.green { background: #064e3b; border-color: #10b981; color: #a7f3d0; }
+    .ctl-btn.amber { background: #451a03; border-color: #f59e0b; color: #fde68a; }
+    .ctl-btn.violet { background: #2e1065; border-color: #a78bfa; color: #ede9fe; }
+    .ctl-btn.sky { background: #0c4a6e; border-color: #38bdf8; color: #e0f2fe; }
+    .ctl-select {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 5px;
+      border-radius: 6px;
+      border: 1px solid #233b61;
+      background: #111d33;
+      color: #ffffff;
+      max-width: 90px;
+      vertical-align: middle;
+      margin-right: 3px;
+    }
+    .clock-box {
+      display: inline-block;
+      background: #111d33;
+      border: 1px solid #233b61;
+      border-radius: 6px;
+      padding: 2px 7px;
+      text-align: right;
+      vertical-align: middle;
+      min-width: 70px;
+    }
+    .clock-t { font-size: 11px; font-weight: 900; color: #ffffff; line-height: 1.1; }
+    .clock-d { font-size: 8px; font-weight: 700; color: #38bdf8; line-height: 1.1; }
+
+    /* ALERT BANNER */
+    .alert-banner {
+      display: none;
+      position: fixed;
+      top: 6px;
+      left: 6px;
+      right: 6px;
+      z-index: 95;
+      background: #dc2626;
+      color: #ffffff;
+      border: 2px solid #fca5a5;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .alert-btn {
+      float: right;
+      background: #7f1d1d;
+      color: #ffffff;
+      border: 1px solid #fca5a5;
+      border-radius: 5px;
+      padding: 2px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* SLIDE 1: UNIQUE ASYMMETRIC MISSION CONTROL LAYOUT */
+    table.mc-layout {
+      width: 100%;
+      height: 100%;
+      border-collapse: separate;
+      border-spacing: 6px 0;
+      table-layout: fixed;
+    }
+    table.stack-tbl {
+      width: 100%;
+      height: 100%;
+      border-collapse: separate;
+      border-spacing: 0 6px;
+      table-layout: fixed;
+    }
+
+    /* LEFT TELEMETRY TOWER */
+    .gauge-box {
+      padding: 8px 10px 6px 10px;
+      text-align: center;
+    }
+    .sec-hdr {
+      padding: 5px 9px;
+      border-bottom: 1px solid #1e3252;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .sh-cyan { background: #091e34; color: #38bdf8; }
+    .sh-amber { background: #261704; color: #fbbf24; }
+    .sh-emerald { background: #05261c; color: #34d399; }
+    .sh-rose { background: #2b0914; color: #fb7185; }
+    .sh-indigo { background: #14193d; color: #a5b4fc; }
+
+    .pill {
+      float: right;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #060b14;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+    }
+    .pill-amber { color: #fbbf24; border-color: #b45309; }
+    .pill-cyan { color: #38bdf8; border-color: #0369a1; }
+    .pill-emerald { color: #34d399; border-color: #047857; }
+    .pill-rose { color: #fb7185; border-color: #be123c; }
+
+    .mini-kpi {
+      background: #111d33;
+      border: 1px solid #1e3252;
+      border-left: 4px solid #38bdf8;
+      border-radius: 7px;
+      padding: 5px 8px;
+      margin-bottom: 5px;
+    }
+    .mk-amber { border-left-color: #f59e0b; }
+    .mk-cyan { border-left-color: #38bdf8; }
+    .mk-emerald { border-left-color: #10b981; }
+    .mk-rose { border-left-color: #f43f5e; }
+    .mk-purple { border-left-color: #a855f7; }
+    .mk-alert { background: #3b0a18; border-color: #e11d48; }
+    .mk-lbl { font-size: 9px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.04em; }
+    .mk-val { font-size: 22px; font-weight: 900; line-height: 1.05; }
+    .mk-sub { font-size: 9px; font-weight: 700; color: #cbd5e1; }
+    .mk-bar { width: 100%; height: 4px; background: #060b14; border-radius: 99px; overflow: hidden; margin-top: 4px; }
+    .mk-fill { height: 100%; border-radius: 99px; }
+
+    /* VISUAL 4-STAGE FACTORY PIPELINE */
+    table.pipe-tbl {
+      width: 100%;
+      height: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    .pipe-step {
+      background: #111d33;
+      border: 1px solid #1e3a5f;
+      border-radius: 8px;
+      padding: 5px 8px;
+      vertical-align: middle;
+    }
+    .pipe-arrow {
+      width: 24px;
+      text-align: center;
+      vertical-align: middle;
+      color: #38bdf8;
+      font-size: 16px;
+      font-weight: 900;
+    }
+    .pipe-tag { font-size: 8px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #94a3b8; }
+    .pipe-num { font-size: 22px; font-weight: 900; line-height: 1.1; margin-top: 1px; }
+    .pipe-meta { font-size: 9px; font-weight: 700; color: #cbd5e1; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* DATA FEED CARDS */
+    .feed-pad { padding: 6px 8px; overflow: hidden; }
+    .row-card {
+      background: #111d33;
+      border: 1px solid #1e3252;
+      border-left: 3px solid #38bdf8;
+      border-radius: 6px;
+      padding: 4px 7px;
+      margin-bottom: 4px;
+    }
+    .row-disp { border-left-color: #f59e0b; }
+    .row-asm { border-left-color: #38bdf8; }
+    .row-ok { border-left-color: #10b981; }
+    .row-open { background: #360a16; border-color: #be123c; border-left-color: #fb7185; }
+    .row-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .r-title {
+      font-weight: 800;
+      color: #f8fafc;
+      font-size: 11px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .r-sub {
+      font-size: 9.5px;
+      color: #94a3b8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 8px;
+      font-weight: 900;
+      padding: 1px 4px;
+      border-radius: 3px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+    .b-today { background: #16a34a; color: #ffffff; }
+    .b-prev { background: #334155; color: #e2e8f0; }
+    .b-dealer { background: #d97706; color: #ffffff; }
+    .b-unit { background: #451a03; color: #fde68a; border: 1px solid #f59e0b; padding: 1px 6px; font-size: 9.5px; }
+    .b-pass { background: #064e3b; color: #6ee7b7; border: 1px solid #10b981; padding: 1px 5px; font-size: 8.5px; }
+    .b-fail { background: #4c0519; color: #fda4af; border: 1px solid #f43f5e; padding: 1px 5px; font-size: 8.5px; }
+    .b-pend { background: #451a03; color: #fde68a; border: 1px solid #f59e0b; padding: 1px 5px; font-size: 8.5px; }
+
+    /* ESP32 DIGITAL MULTIMETER */
+    table.tele-tbl { width: 100%; border-collapse: separate; border-spacing: 5px; table-layout: fixed; }
+    .tele-card {
+      background: #062118;
+      border: 1px solid #10b981;
+      border-radius: 7px;
+      padding: 5px 6px;
+      font-size: 10px;
+    }
+    table.tele-metrics { width: 100%; border-collapse: separate; border-spacing: 3px 0; margin-top: 4px; table-layout: fixed; }
+    .tm-box { background: #060b14; border: 1px solid #1e3a5f; border-radius: 4px; padding: 2px; text-align: center; }
+    .tm-lbl { font-size: 8px; color: #94a3b8; }
+    .tm-val { font-size: 11px; font-weight: 900; }
+
+    .radar-box {
+      background: #091829;
+      border: 1px dashed #1e3a5f;
+      border-radius: 7px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    /* SLIDE 2: ANALYTICS & LEADERBOARD */
+    table.grid-2x2 {
+      width: 100%;
+      height: 100%;
+      border-collapse: separate;
+      border-spacing: 6px;
+      table-layout: fixed;
+    }
+    .prog-wrap {
+      background: #111d33;
+      border: 1px solid #1e3252;
+      border-radius: 7px;
+      padding: 7px 10px;
+      margin-bottom: 7px;
+    }
+    .prog-track { width: 100%; height: 11px; background: #060b14; border-radius: 99px; overflow: hidden; margin-top: 5px; }
+    .prog-fill { height: 100%; border-radius: 99px; }
+
+    .rank-badge {
+      display: inline-block;
+      width: 20px;
+      height: 18px;
+      line-height: 18px;
+      text-align: center;
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 900;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .rk-1 { background: #f59e0b; color: #0f172a; }
+    .rk-2 { background: #cbd5e1; color: #0f172a; }
+    .rk-3 { background: #b45309; color: #ffffff; }
+    .rk-n { background: #1e293b; color: #94a3b8; }
+
+    .muted { color: #64748b; font-size: 11px; text-align: center; padding: 12px 6px; }
+
+    /* BOTTOM TELEMETRY TICKER */
+    .ftr-bar {
+      background: #0a1220;
+      border: 1px solid #1e3a5f;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 10px;
+      color: #e2e8f0;
+      white-space: nowrap;
+      overflow: hidden;
+      vertical-align: middle;
+    }
+    .feed-tag {
+      display: inline-block;
+      background: #0ea5e9;
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 4px;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    /* FULL-SCREEN AD OVERLAY (SLIDE 3) */
+    .ad-fullscreen {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 80;
+      background: #000000;
+      overflow: hidden;
+    }
+    #ad-content {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    .ad-fs-img {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      display: block;
+      object-fit: cover;
+      background: #000000;
+    }
+    .ad-fs-img.fit-contain { object-fit: contain; }
+    .ad-fs-video {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      display: block;
+      object-fit: cover;
+      background: #000000;
+    }
+    .ad-fs-video.fit-contain { object-fit: contain; }
+    .ad-fs-frame {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      border: 0;
+      display: block;
+      background: #000000;
+    }
+    .ad-fs-exit {
+      position: fixed;
+      top: 10px;
+      right: 12px;
+      z-index: 85;
+      background: #0f172a;
+      color: #ffffff;
+      border: 1px solid #94a3b8;
+      border-radius: 7px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .ad-fs-bar {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 84;
+      background: #0f172a;
+      padding: 10px 16px;
+      text-align: center;
+      border-top: 2px solid #f59e0b;
+    }
+    .ad-caption { font-size: 18px; font-weight: 800; color: #fde68a; }
+    .ad-sub { margin-top: 3px; font-size: 12px; color: #e2e8f0; }
+    .ad-fallback-tbl { width: 100%; height: 100%; border-collapse: collapse; background: #060b14; }
+    .ad-fallback-cell { text-align: center; vertical-align: middle; padding: 24px; }
+    .ad-tag {
+      display: inline-block;
+      background: #f59e0b;
+      color: #0f172a;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 3px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    /* MODALS */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(2, 6, 23, 0.78);
+      z-index: 99;
+    }
+    .modal-box {
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      width: 340px;
+      margin: 45px auto 0 auto;
+      padding: 14px;
+      font-size: 11px;
+    }
+    .modal-inp {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 3px;
+      margin-bottom: 8px;
+    }
+    .modal-ta {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 5px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-top: 3px;
+      margin-bottom: 8px;
+      resize: none;
+    }
+
+    /* TV REMOTE FOCUS */
+    button:focus, select:focus, input:focus, textarea:focus {
+      outline: 2px solid #f59e0b;
+      outline-offset: 1px;
+    }
+
+    /* SHOWROOM DAYLIGHT MODE (1-CLICK LIGHT THEME) */
+    body.light-mode { background: #e2e8f0; color: #0f172a; }
+    body.light-mode .hud-card { background: #ffffff; border-color: #cbd5e1; color: #0f172a; }
+    body.light-mode .sec-hdr { border-bottom-color: #e2e8f0; }
+    body.light-mode .sh-cyan { background: #f0f9ff; color: #0369a1; }
+    body.light-mode .sh-amber { background: #fffbeb; color: #b45309; }
+    body.light-mode .sh-emerald { background: #ecfdf5; color: #047857; }
+    body.light-mode .sh-rose { background: #fff1f2; color: #be123c; }
+    body.light-mode .sh-indigo { background: #eef2ff; color: #4338ca; }
+    body.light-mode .pill { background: #ffffff; border-color: #cbd5e1; color: #334155; }
+    body.light-mode .mini-kpi,
+    body.light-mode .pipe-step,
+    body.light-mode .row-card,
+    body.light-mode .prog-wrap,
+    body.light-mode .radar-box { background: #f8fafc; border-color: #cbd5e1; color: #0f172a; }
+    body.light-mode .mk-alert,
+    body.light-mode .row-open { background: #fff1f2; border-color: #fda4af; }
+    body.light-mode .mk-lbl,
+    body.light-mode .pipe-tag,
+    body.light-mode .r-sub { color: #475569; }
+    body.light-mode .mk-sub,
+    body.light-mode .pipe-meta,
+    body.light-mode .r-title { color: #0f172a; }
+    body.light-mode .mk-bar,
+    body.light-mode .prog-track { background: #e2e8f0; }
+    body.light-mode .b-prev { background: #cbd5e1; color: #1e293b; }
+    body.light-mode .b-unit { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
+    body.light-mode .b-pass { background: #dcfce7; color: #166534; border-color: #86efac; }
+    body.light-mode .b-fail { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+    body.light-mode .b-pend { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    body.light-mode .tele-card { background: #ecfdf5; border-color: #10b981; }
+    body.light-mode .tm-box { background: #ffffff; border-color: #cbd5e1; }
+
+    /* TV AUDIO UNLOCK FLOATING PILL */
+    .audio-unlock-pill {
+      position: fixed;
+      right: 12px;
+      bottom: 36px;
+      z-index: 90;
+      background: #0ea5e9;
+      color: #ffffff;
+      border: 2px solid #bae6fd;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    /* FULL-SCREEN INCOMING COMPLAINT ALERT PAGE (HUD v19) */
+    .cmp-page {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 98;
+      background: #090308;
+      padding: 16px;
+      overflow: hidden;
+    }
+    .cmp-frame {
+      width: 100%;
+      height: 100%;
+      border-collapse: separate;
+      border-spacing: 0 10px;
+      table-layout: fixed;
+    }
+    .cmp-hdr {
+      background: #dc2626;
+      border: 2px solid #fca5a5;
+      border-radius: 12px;
+      padding: 10px 18px;
+      vertical-align: middle;
+    }
+    .cmp-src-tag {
+      display: inline-block;
+      background: #fef08a;
+      color: #7f1d1d;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.06em;
+      vertical-align: middle;
+      margin-right: 10px;
+    }
+    .cmp-src-factory {
+      background: #bae6fd;
+      color: #0c4a6e;
+    }
+    .cmp-hdr-title {
+      font-size: 22px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 0.04em;
+      vertical-align: middle;
+    }
+    .cmp-close-btn {
+      float: right;
+      background: #450a0a;
+      color: #ffffff;
+      border: 2px solid #fca5a5;
+      border-radius: 8px;
+      padding: 6px 16px;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .cmp-grid {
+      width: 100%;
+      height: 100%;
+      border-collapse: separate;
+      border-spacing: 12px;
+      table-layout: fixed;
+    }
+    .cmp-box {
+      background: #141c2f;
+      border: 2px solid #334155;
+      border-top: 5px solid #38bdf8;
+      border-radius: 12px;
+      padding: 14px 18px;
+      vertical-align: middle;
+      overflow: hidden;
+    }
+    .cmp-box-amber { border-top-color: #f59e0b; }
+    .cmp-box-cyan { border-top-color: #38bdf8; }
+    .cmp-box-emerald { border-top-color: #10b981; }
+    .cmp-box-purple { border-top-color: #c084fc; }
+    .cmp-lbl {
+      font-size: 12px;
+      font-weight: 900;
+      color: #94a3b8;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .cmp-val {
+      font-size: 30px;
+      font-weight: 900;
+      color: #ffffff;
+      margin-top: 6px;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cmp-sub {
+      font-size: 14px;
+      font-weight: 700;
+      color: #94a3b8;
+      margin-top: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cmp-issue-box {
+      background: #2b0914;
+      border: 2px solid #f43f5e;
+      border-radius: 12px;
+      padding: 12px 18px;
+      vertical-align: middle;
+    }
+    .cmp-issue-txt {
+      font-size: 24px;
+      font-weight: 900;
+      color: #fecdd3;
+      margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cmp-prog-bg {
+      width: 100%;
+      height: 8px;
+      background: #1e293b;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .cmp-prog-fill {
+      height: 100%;
+      width: 100%;
+      background: #f59e0b;
+      border-radius: 99px;
+    }
+    /* GREEN THEME: COMPLAINT FIXED */
+    .cmp-page.mode-fixed { background: #03120b; }
+    .cmp-page.mode-fixed .cmp-hdr { background: #059669; border-color: #6ee7b7; }
+    .cmp-page.mode-fixed .cmp-src-tag { background: #d1fae5; color: #064e3b; }
+    .cmp-page.mode-fixed .cmp-close-btn { background: #064e3b; border-color: #6ee7b7; }
+    .cmp-page.mode-fixed .cmp-issue-box { background: #05261c; border-color: #10b981; }
+    .cmp-page.mode-fixed .cmp-issue-txt { color: #a7f3d0; }
+    .cmp-page.mode-fixed .cmp-prog-fill { background: #34d399; }
+
+    /* BLUE/GOLD THEME: DEALER SALE DATE ADDED */
+    .cmp-page.mode-sale { background: #040d1c; }
+    .cmp-page.mode-sale .cmp-hdr { background: #0284c7; border-color: #7dd3fc; }
+    .cmp-page.mode-sale .cmp-src-tag { background: #fef08a; color: #0c4a6e; }
+    .cmp-page.mode-sale .cmp-close-btn { background: #0c4a6e; border-color: #7dd3fc; }
+    .cmp-page.mode-sale .cmp-issue-box { background: #091e34; border-color: #38bdf8; }
+    .cmp-page.mode-sale .cmp-issue-txt { color: #bae6fd; }
+    .cmp-page.mode-sale .cmp-prog-fill { background: #38bdf8; }
+
+    /* VIOLET THEME: MOBILE ANNOUNCEMENT */
+    .cmp-page.mode-announce { background: #0f0720; }
+    .cmp-page.mode-announce .cmp-hdr { background: #7c3aed; border-color: #c4b5fd; }
+    .cmp-page.mode-announce .cmp-src-tag { background: #fef08a; color: #3b0764; }
+    .cmp-page.mode-announce .cmp-close-btn { background: #3b0764; border-color: #c4b5fd; }
+    .cmp-page.mode-announce .cmp-issue-box { background: #1e1038; border-color: #a78bfa; }
+    .cmp-page.mode-announce .cmp-issue-txt { color: #ede9fe; }
+    .cmp-page.mode-announce .cmp-prog-fill { background: #a78bfa; }
+
+    /* COMPACT TODAY / PREV COLUMN TABLES (HUD v23) */
+    table.col-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 10px;
+    }
+    table.col-tbl th {
+      text-align: left;
+      font-size: 8.5px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #94a3b8;
+      padding: 3px 5px;
+      border-bottom: 1px solid #1e3252;
+      background: #091322;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    table.col-tbl td {
+      padding: 4px 5px;
+      border-bottom: 1px solid #16243d;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      vertical-align: middle;
+    }
+    table.col-tbl tr:last-child td { border-bottom: none; }
+    .col-r { text-align: right !important; }
+    .col-c { text-align: center !important; }
+    .zero-pill {
+      display: inline-block;
+      background: #1e293b;
+      color: #64748b;
+      border: 1px solid #334155;
+      border-radius: 3px;
+      padding: 1px 5px;
+      font-size: 8.5px;
+      font-weight: 800;
+    }
+    .today-zero-bar {
+      background: #111d33;
+      border: 1px dashed #334155;
+      border-radius: 6px;
+      padding: 4px 8px;
+      margin-bottom: 5px;
+      font-size: 10px;
+      color: #94a3b8;
+    }
+    .prev-sep {
+      font-size: 8.5px;
+      font-weight: 900;
+      color: #64748b;
+      letter-spacing: 0.06em;
+      margin: 3px 0 4px 0;
+      text-transform: uppercase;
+    }
+    body.light-mode table.col-tbl th { background: #f1f5f9; color: #475569; border-bottom-color: #cbd5e1; }
+    body.light-mode table.col-tbl td { border-bottom-color: #e2e8f0; color: #0f172a; }
+    body.light-mode .zero-pill { background: #f1f5f9; color: #64748b; border-color: #cbd5e1; }
+    body.light-mode .today-zero-bar { background: #f8fafc; border-color: #cbd5e1; color: #475569; }
+  </style>
+</head>
+<body>
+
+  <div id="complaint-flash-banner" class="alert-banner">
+    <span id="complaint-flash-text">NEW DEALER COMPLAINT RECEIVED!</span>
+    <button id="btn-dismiss-flash" class="alert-btn mono">DISMISS</button>
+  </div>
+
+  <audio id="tv-alarm-player" preload="auto" style="display:none;"></audio>
+  <audio id="tv-voice-player" preload="auto" referrerpolicy="no-referrer" style="display:none;"></audio>
+  <button id="btn-unlock-audio" class="audio-unlock-pill mono">CLICK TO ENABLE &amp; TEST VOICE ALARM</button>
+
+  <!-- FULL-SCREEN LIVE EVENT ALERT PAGE (NEW COMPLAINT / COMPLAINT FIXED / DEALER SALE DATE) -->
+  <div id="complaint-alert-page" class="cmp-page">
+    <table class="cmp-frame">
+      <tr style="height:66px;">
+        <td class="cmp-hdr">
+          <span id="cmp-src-badge" class="cmp-src-tag mono">DEALER COMPLAINT</span>
+          <span class="cmp-hdr-title"><span id="cmp-hdr-prefix">NEW COMPLAINT RECEIVED</span> &mdash; <span id="cmp-ticket-no" class="mono">TCK-000</span></span>
+          <button id="btn-close-cmp-page" class="cmp-close-btn mono">CLOSE (<span id="cmp-countdown">16</span>s)</button>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:0;vertical-align:top;">
+          <table class="cmp-grid">
+            <tr>
+              <td class="cmp-box cmp-box-amber">
+                <div id="cmp-lbl-1" class="cmp-lbl mono">01 // DEALER / SOURCE NAME</div>
+                <div id="cmp-dealer" class="cmp-val" style="color:#fbbf24;">--</div>
+                <div id="cmp-source-sub" class="cmp-sub mono">Source: Dealer App</div>
+              </td>
+              <td class="cmp-box cmp-box-cyan">
+                <div id="cmp-lbl-2" class="cmp-lbl mono">02 // CUSTOMER NAME</div>
+                <div id="cmp-customer" class="cmp-val" style="color:#7dd3fc;">--</div>
+                <div id="cmp-mobile" class="cmp-sub mono">Mobile: --</div>
+              </td>
+            </tr>
+            <tr>
+              <td class="cmp-box cmp-box-emerald">
+                <div id="cmp-lbl-3" class="cmp-lbl mono">03 // ITEM / MODEL NAME</div>
+                <div id="cmp-item" class="cmp-val" style="color:#6ee7b7;">--</div>
+                <div id="cmp-part" class="cmp-sub mono">Part: --</div>
+              </td>
+              <td class="cmp-box cmp-box-purple">
+                <div id="cmp-lbl-4" class="cmp-lbl mono">04 // SERIAL NUMBER</div>
+                <div id="cmp-serial" class="cmp-val mono" style="color:#e9d5ff;">--</div>
+                <div id="cmp-tech" class="cmp-sub mono">Technician: Unassigned</div>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+      <tr style="height:106px;">
+        <td class="cmp-issue-box">
+          <div class="cmp-lbl mono"><span id="cmp-lbl-5" style="color:#fda4af;">REPORTED COMPLAINT / ISSUE</span> <span id="cmp-time" style="float:right;color:#fde68a;">JUST NOW</span></div>
+          <div id="cmp-issue" class="cmp-issue-txt">--</div>
+          <div class="cmp-prog-bg"><div id="cmp-prog-bar" class="cmp-prog-fill"></div></div>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="tv-wrap">
+    <table class="root-tbl">
+      <!-- ROW 1: COMMAND BAR -->
+      <tr style="height:48px;">
+        <td class="cmd-bar">
+          <table class="hdr-tbl">
+            <tr>
+              <td style="width:36%;vertical-align:middle;">
+                <span class="logo-badge">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="vertical-align:middle;">
+                    <circle cx="12" cy="12" r="3" fill="#ffffff"/>
+                    <path d="M12 3C14.5 3 16 4.8 15.2 7.2L13.5 9.6C12.7 9.1 11.7 9.1 10.9 9.5L9.2 6.8C8.6 4.7 9.8 3 12 3Z" fill="#ffffff"/>
+                    <path d="M21 12C21 14.5 19.2 16 16.8 15.2L14.4 13.5C14.9 12.7 14.9 11.7 14.5 10.9L17.2 9.2C19.3 8.6 21 9.8 21 12Z" fill="#ffffff"/>
+                    <path d="M12 21C9.5 21 8 19.2 8.8 16.8L10.5 14.4C11.3 14.9 12.3 14.9 13.1 14.5L14.8 17.2C15.4 19.3 14.2 21 12 21Z" fill="#ffffff"/>
+                    <path d="M3 12C3 9.5 4.8 8 7.2 8.8L9.6 10.5C9.1 11.3 9.1 12.3 9.5 13.1L6.8 14.8C4.7 15.4 3 14.2 3 12Z" fill="#ffffff"/>
+                  </svg>
+                </span>
+                <span style="display:inline-block;vertical-align:middle;max-width:calc(100% - 44px);">
+                  <div class="brand-title">SRI DEVI ENTERPRISES <span class="v-tag mono">HUD v27</span><span id="health-pill" class="health-pill mono">100% OK</span></div>
+                  <div class="brand-sub mono">
+                    <span class="live-dot"></span><span id="sync-status" style="color:#6ee7b7;font-weight:700;">Mission Control Connecting...</span>
+                  </div>
+                </span>
+              </td>
+              <td style="width:64%;text-align:right;vertical-align:middle;white-space:nowrap;">
+                <span class="ctrl-grp">
+                  <button id="btn-slide-1" class="tab-btn active">Command</button>
+                  <button id="btn-slide-2" class="tab-btn">Analytics</button>
+                  <button id="btn-slide-3" class="tab-btn">Promo</button>
+                </span>
+                <button id="btn-autoslide" class="ctl-btn">Auto:OFF</button>
+                <button id="btn-sound" class="ctl-btn green">Voice</button>
+                <button id="btn-lang" class="ctl-btn">EN</button>
+                <button id="btn-theme" class="ctl-btn">HUD</button>
+                <button id="btn-targets" class="ctl-btn amber">Tgt</button>
+                <button id="btn-ads" class="ctl-btn violet">Ad</button>
+                <button id="btn-fullscreen" class="ctl-btn sky">FS</button>
+                <select id="dealer-filter" class="ctl-select">
+                  <option value="ALL">All Dealers</option>
+                </select>
+                <span class="clock-box mono">
+                  <div id="live-clock" class="clock-t">--:--</div>
+                  <div id="live-date" class="clock-d">--</div>
+                </span>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+
+      <!-- ROW 2: MAIN STAGE -->
+      <tr>
+        <td style="padding:0;vertical-align:top;">
+          <!-- SLIDE 1: MISSION CONTROL (ASYMMETRIC HUD) -->
+          <table id="slide-1" class="mc-layout">
+            <tr>
+              <!-- LEFT TOWER (28%): LIVE ARC GAUGE + TELEMETRY RINGS -->
+              <td id="wrap-left-tower" style="width:28%;padding:0;vertical-align:top;">
+                <table class="stack-tbl">
+                  <!-- HERO EFFICIENCY GAUGE -->
+                  <tr style="height:35%;">
+                    <td class="hud-card hud-top-cyan">
+                      <div class="sec-hdr sh-cyan">
+                        <span id="lbl-gauge">DAILY MISSION PROGRESS</span>
+                        <span id="badge-eff" class="pill pill-cyan mono">TODAY</span>
+                      </div>
+                      <div class="gauge-box">
+                        <svg width="166" height="94" viewBox="0 0 180 102" style="display:block;margin:0 auto;">
+                          <path d="M 20 88 A 70 70 0 0 1 160 88" fill="none" stroke="#1e293b" stroke-width="14" stroke-linecap="round"/>
+                          <path id="gauge-arc" d="M 20 88 A 70 70 0 0 1 160 88" fill="none" stroke="#38bdf8" stroke-width="14" stroke-linecap="round" stroke-dasharray="220" stroke-dashoffset="220"/>
+                          <text id="gauge-pct" x="90" y="70" text-anchor="middle" fill="#38bdf8" font-size="30" font-weight="900" font-family="Consolas, monospace">0%</text>
+                          <text id="gauge-sub" x="90" y="92" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="700" font-family="Arial, sans-serif">OVERALL TARGET</text>
+                        </svg>
+                      </div>
+                    </td>
+                  </tr>
+                  <!-- LIVE TELEMETRY STACK -->
+                  <tr>
+                    <td class="hud-card hud-top-amber" style="padding:6px 8px;">
+                      <div class="mini-kpi mk-amber">
+                        <table class="row-tbl"><tr>
+                          <td><div id="lbl-kpi-1" class="mk-lbl">Dispatch Today</div><div id="kpi-dispatched" class="mk-val mono" style="color:#fbbf24;">0</div></td>
+                          <td style="text-align:right;vertical-align:bottom;" class="mono">
+                            <div id="kpi-dispatched-prev" class="mk-sub">Prev: 0</div>
+                            <div id="kpi-dispatched-sub" style="font-size:9px;color:#94a3b8;">0 Units</div>
+                          </td>
+                        </tr></table>
+                        <div class="mk-bar"><div id="bar-dsp" class="mk-fill" style="width:0%;background:#f59e0b;"></div></div>
+                      </div>
+
+                      <div class="mini-kpi mk-cyan">
+                        <table class="row-tbl"><tr>
+                          <td><div id="lbl-kpi-2" class="mk-lbl">Assembly Today</div><div id="kpi-assembly" class="mk-val mono" style="color:#38bdf8;">0</div></td>
+                          <td style="text-align:right;vertical-align:bottom;" class="mono">
+                            <div id="kpi-assembly-prev" class="mk-sub">Prev: 0</div>
+                            <div style="font-size:9px;color:#94a3b8;">Coolers</div>
+                          </td>
+                        </tr></table>
+                        <div class="mk-bar"><div id="bar-asm" class="mk-fill" style="width:0%;background:#38bdf8;"></div></div>
+                      </div>
+
+                      <div class="mini-kpi mk-emerald">
+                        <table class="row-tbl"><tr>
+                          <td><div id="lbl-kpi-3" class="mk-lbl">QC Passed</div><div id="kpi-qc-pass" class="mk-val mono" style="color:#34d399;">0</div></td>
+                          <td style="text-align:right;vertical-align:bottom;" class="mono">
+                            <div id="kpi-qc-prev" class="mk-sub">Prev: 0</div>
+                            <div id="kpi-qc-fail" style="font-size:9px;color:#fb7185;font-weight:700;">100% Pass</div>
+                          </td>
+                        </tr></table>
+                        <div class="mk-bar"><div id="bar-qc" class="mk-fill" style="width:0%;background:#10b981;"></div></div>
+                      </div>
+
+                      <table style="width:100%;border-collapse:separate;border-spacing:4px 0;margin-top:4px;table-layout:fixed;">
+                        <tr>
+                          <td id="kpi-card-complaints" class="mini-kpi mk-rose" style="margin:0;">
+                            <div id="lbl-kpi-4" class="mk-lbl">Complaints</div>
+                            <div id="kpi-complaints" class="mk-val mono" style="color:#fb7185;font-size:20px;">0</div>
+                            <div id="kpi-complaints-sub" class="mono" style="font-size:8.5px;color:#cbd5e1;">Prev: 0</div>
+                          </td>
+                          <td id="kpi-card-lowstock" class="mini-kpi mk-purple" style="margin:0;">
+                            <div id="lbl-kpi-6" class="mk-lbl">Free Stock</div>
+                            <div id="kpi-lowstock" class="mk-val mono" style="color:#c084fc;font-size:20px;">0</div>
+                            <div id="kpi-warranty-sub" class="mono" style="font-size:8.5px;color:#cbd5e1;">0 Exp</div>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+
+              <!-- RIGHT COMMAND STAGE (72%): VISUAL PIPELINE + LIVE FEEDS -->
+              <td id="wrap-right-stage" style="width:72%;padding:0;vertical-align:top;">
+                <table class="stack-tbl">
+                  <!-- TOP VISUAL 4-STAGE FACTORY FLOW PIPELINE -->
+                  <tr id="wrap-pipeline" style="height:82px;">
+                    <td class="hud-card" style="padding:6px 8px;vertical-align:middle;">
+                      <table class="pipe-tbl">
+                        <tr>
+                          <td class="pipe-step" style="border-top:3px solid #818cf8;">
+                            <div class="pipe-tag mono">01 // <span id="lbl-kpi-5">UNBOUND STOCK</span></div>
+                            <div id="pipe-stock" class="pipe-num mono" style="color:#a5b4fc;">0</div>
+                            <div id="pipe-stock-sub" class="pipe-meta mono">Prev: 0 | 0 Low</div>
+                          </td>
+                          <td class="pipe-arrow mono">&rarr;</td>
+                          <td class="pipe-step" style="border-top:3px solid #38bdf8;">
+                            <div class="pipe-tag mono">02 // ASSEMBLY LINE</div>
+                            <div id="pipe-asm" class="pipe-num mono" style="color:#38bdf8;">0</div>
+                            <div id="pipe-asm-sub" class="pipe-meta mono">Target: 30</div>
+                          </td>
+                          <td class="pipe-arrow mono">&rarr;</td>
+                          <td class="pipe-step" style="border-top:3px solid #10b981;">
+                            <div class="pipe-tag mono">03 // QC &amp; ESP32</div>
+                            <div id="pipe-qc" class="pipe-num mono" style="color:#34d399;">0</div>
+                            <div id="pipe-qc-sub" class="pipe-meta mono">100% Pass</div>
+                          </td>
+                          <td class="pipe-arrow mono">&rarr;</td>
+                          <td class="pipe-step" style="border-top:3px solid #f59e0b;">
+                            <div class="pipe-tag mono">04 // DISPATCHED</div>
+                            <div id="pipe-dsp" class="pipe-num mono" style="color:#fbbf24;">0</div>
+                            <div id="pipe-dsp-sub" class="pipe-meta mono">0 Units | 0 Dlr</div>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+
+                  <!-- BOTTOM 2x2 LIVE OPERATION FEEDS -->
+                  <tr>
+                    <td style="padding:0;vertical-align:top;">
+                      <table style="width:100%;height:100%;border-collapse:separate;border-spacing:6px;margin:-6px 0;table-layout:fixed;">
+                        <tr id="wrap-feed-row1">
+                          <td id="wrap-feed-dispatch" class="hud-card hud-top-amber" style="width:50%;height:50%;">
+                            <div class="sec-hdr sh-amber">
+                              <span id="lbl-p-1">DEALER DISPATCHES &mdash; GOING OUT</span>
+                              <span id="badge-dispatch" class="pill pill-amber mono" style="cursor:pointer;" title="Click to test Dealer Sale Date popup">T:0 | P:0</span>
+                            </div>
+                            <div id="panel-dispatch" class="feed-pad"><div class="muted">Loading dispatches...</div></div>
+                          </td>
+                          <td id="wrap-feed-testing" class="hud-card hud-top-emerald" style="width:50%;height:50%;">
+                            <div class="sec-hdr sh-emerald">
+                              <span id="lbl-p-2">ESP32 LIVE TEST BENCH</span>
+                              <span class="pill pill-emerald mono">TELEMETRY</span>
+                            </div>
+                            <div id="panel-testing" class="feed-pad"><div class="radar-box"><div style="font-size:12px;font-weight:800;color:#34d399;">TEST BENCH STANDBY</div><div style="font-size:10px;color:#94a3b8;margin-top:3px;">Live Voltage, Amp &amp; Wattage appear here automatically</div></div></div>
+                          </td>
+                        </tr>
+                        <tr id="wrap-feed-row2">
+                          <td id="wrap-feed-assembly" class="hud-card hud-top-cyan" style="width:50%;height:50%;">
+                            <div class="sec-hdr sh-cyan">
+                              <span id="lbl-p-3">COOLER ASSEMBLY LINE</span>
+                              <span id="badge-assembly" class="pill pill-cyan mono" style="cursor:pointer;" title="Click to test Complaint Fixed popup">T:0 | P:0</span>
+                            </div>
+                            <div id="panel-assembly" class="feed-pad"><div class="muted">Loading assembly...</div></div>
+                          </td>
+                          <td id="wrap-feed-tickets" class="hud-card hud-top-rose" style="width:50%;height:50%;">
+                            <div class="sec-hdr sh-rose">
+                              <span id="lbl-p-4">DEALER COMPLAINTS RADAR</span>
+                              <span id="badge-tickets" class="pill pill-rose mono" style="cursor:pointer;" title="Click to test full-screen complaint popup">OPEN:0</span>
+                            </div>
+                            <div id="panel-tickets" class="feed-pad"><div class="muted">Loading tickets...</div></div>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+
+          <!-- SLIDE 2: ANALYTICS & LEADERBOARD -->
+          <table id="slide-2" class="grid-2x2" style="display:none;">
+            <tr>
+              <td class="hud-card hud-top-cyan" style="width:50%;height:50%;">
+                <div class="sec-hdr sh-cyan">
+                  <span id="lbl-p-5">DAILY TARGETS VS ACTUAL</span>
+                  <span class="pill pill-cyan mono">TODAY</span>
+                </div>
+                <div id="panel-targets" class="feed-pad"></div>
+              </td>
+              <td class="hud-card hud-top-amber" style="width:50%;height:50%;">
+                <div class="sec-hdr sh-amber">
+                  <span id="lbl-p-8">DEALER DISPATCH &amp; SALES (TODAY / PREV)</span>
+                  <span id="badge-dlr-sum" class="pill pill-amber mono">T:0 U | P:0 U</span>
+                </div>
+                <div id="panel-dealer-summary" class="feed-pad"><div class="muted">Loading leaderboard...</div></div>
+              </td>
+            </tr>
+            <tr>
+              <td class="hud-card hud-top-indigo" style="width:50%;height:50%;">
+                <div class="sec-hdr sh-indigo">
+                  <span id="lbl-p-6">FITTER &amp; TECH WORKLOAD BALANCE</span>
+                  <span id="badge-workload" class="pill mono">FITTERS + TECHS</span>
+                </div>
+                <div id="panel-tech-workload" class="feed-pad"><div class="muted">Calculating workload...</div></div>
+              </td>
+              <td class="hud-card hud-top-rose" style="width:50%;height:50%;">
+                <div class="sec-hdr sh-rose">
+                  <span id="lbl-p-7">UNBOUND FREE STOCK (MOTORS / PUMPS / SPARES)</span>
+                  <span id="badge-stock" class="pill pill-rose mono">INVENTORY</span>
+                </div>
+                <div id="panel-lowstock" class="feed-pad"><div class="muted">Checking inventory...</div></div>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+
+      <!-- ROW 3: BOTTOM MISSION TICKER -->
+      <tr id="wrap-footer-row" style="height:28px;">
+        <td class="ftr-bar mono">
+          <span class="feed-tag">LIVE OPS</span>
+          <span id="ftr-summary">CoolerCraft Pro Mission Control Ready</span>
+          <span id="last-updated" style="float:right;color:#38bdf8;font-weight:800;">Last Change: --</span>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- FULL-SCREEN AD OVERLAY (SLIDE 3) -->
+  <div id="slide-3" class="ad-fullscreen">
+    <button id="btn-exit-ad" class="ad-fs-exit mono">Back to Command</button>
+    <div id="ad-content"></div>
+  </div>
+
+  <!-- TARGETS MODAL -->
+  <div id="targets-modal" class="modal-bg">
+    <div class="modal-box">
+      <div style="font-size:14px;font-weight:800;color:#0f172a;border-bottom:1px solid #e2e8f0;padding-bottom:6px;margin-bottom:10px;">
+        SET DAILY SHOP-FLOOR TARGETS
+        <button id="btn-close-targets" style="float:right;border:none;background:transparent;font-size:14px;font-weight:800;color:#64748b;cursor:pointer;">X</button>
+      </div>
+      <label style="font-weight:700;color:#475569;">Daily Cooler Assembly Target</label>
+      <input id="inp-tgt-assembly" type="number" min="1" class="modal-inp mono" />
+      <label style="font-weight:700;color:#475569;">Daily QC Pass Target</label>
+      <input id="inp-tgt-qc" type="number" min="1" class="modal-inp mono" />
+      <label style="font-weight:700;color:#475569;">Daily Dealers Dispatch Target (Units)</label>
+      <input id="inp-tgt-dispatch" type="number" min="1" class="modal-inp mono" />
+      <div style="text-align:right;margin-top:4px;">
+        <button id="btn-cancel-targets" class="ctl-btn">Cancel</button>
+        <button id="btn-save-targets" class="ctl-btn" style="background:#0284c7;color:#ffffff;border-color:#0284c7;">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADS & TIMING MODAL -->
+  <div id="ads-modal" class="modal-bg">
+    <div class="modal-box" style="width:380px;margin-top:26px;">
+      <div style="font-size:14px;font-weight:800;color:#0f172a;border-bottom:1px solid #e2e8f0;padding-bottom:6px;margin-bottom:8px;">
+        PROMO SLIDES (HTML / IMG / MP4) &amp; TIMING
+        <button id="btn-close-ads" style="float:right;border:none;background:transparent;font-size:14px;font-weight:800;color:#64748b;cursor:pointer;">X</button>
+      </div>
+      <label style="font-weight:700;color:#475569;">Ad Links (1 per line: promo.mp4, heatrix-urus-tv-fixed.html, ad1.jpg)</label>
+      <textarea id="inp-ad-urls" rows="3" class="modal-ta mono" placeholder="promo.mp4&#10;heatrix-urus-tv-fixed.html"></textarea>
+      <div style="margin-top:-4px;margin-bottom:8px;">
+        <input id="inp-ad-mp4-file" type="file" accept="video/mp4,video/webm,video/*" style="display:none;" />
+        <button id="btn-pick-mp4" type="button" class="ctl-btn" style="background:#0ea5e9;border-color:#0284c7;color:#ffffff;">+ Pick Local MP4 File</button>
+        <span id="mp4-pick-status" class="mono" style="font-size:9px;color:#475569;margin-left:4px;">or type repo filename (e.g. ad1.mp4)</span>
+      </div>
+      <label style="font-weight:700;color:#475569;">Optional Bottom Headline (leave blank for clean full-screen ad)</label>
+      <input id="inp-ad-title" type="text" class="modal-inp" placeholder="" />
+      <label style="font-weight:700;color:#475569;">Optional Bottom Sub-Text</label>
+      <input id="inp-ad-sub" type="text" class="modal-inp" placeholder="" />
+      <label style="display:block;font-weight:700;color:#334155;margin-bottom:4px;">
+        <input id="inp-ad-in-auto" type="checkbox" style="vertical-align:middle;margin-right:5px;" />
+        Include Promo Slide in Auto-Slide rotation
+      </label>
+      <label style="display:block;font-weight:700;color:#334155;margin-bottom:4px;">
+        <input id="inp-ad-fill" type="checkbox" style="vertical-align:middle;margin-right:5px;" />
+        Fill Full Screen edge-to-edge
+      </label>
+      <label style="display:block;font-weight:700;color:#334155;margin-bottom:4px;">
+        <input id="inp-ad-mute-vid" type="checkbox" style="vertical-align:middle;margin-right:5px;" />
+        Mute MP4 Video Audio (recommended for reliable TV autoplay)
+      </label>
+      <label style="display:block;font-weight:700;color:#334155;margin-bottom:8px;">
+        <input id="inp-ad-full-vid" type="checkbox" style="vertical-align:middle;margin-right:5px;" />
+        Wait for full MP4 video to finish before next Auto-Slide
+      </label>
+      <table style="width:100%;border-collapse:separate;border-spacing:4px 0;margin-bottom:8px;">
+        <tr>
+          <td><label style="font-size:10px;font-weight:700;color:#475569;">Command (s)</label><input id="inp-sec-ops" type="number" min="5" max="300" class="modal-inp mono" style="margin-bottom:0;" /></td>
+          <td><label style="font-size:10px;font-weight:700;color:#475569;">Analytics (s)</label><input id="inp-sec-tgt" type="number" min="5" max="300" class="modal-inp mono" style="margin-bottom:0;" /></td>
+          <td><label style="font-size:10px;font-weight:700;color:#475569;">Promo (s)</label><input id="inp-sec-ad" type="number" min="5" max="120" class="modal-inp mono" style="margin-bottom:0;" /></td>
+        </tr>
+      </table>
+      <div style="text-align:right;margin-top:4px;">
+        <button id="btn-cancel-ads" class="ctl-btn">Cancel</button>
+        <button id="btn-save-ads" class="ctl-btn" style="background:#6d28d9;color:#ffffff;border-color:#6d28d9;">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var firebaseConfig = {
+      apiKey: "AIzaSyBF6Q2tzO2c6btMmiuNKYChLjIxE9e3nPU",
+      authDomain: "coolercraftpro.firebaseapp.com",
+      projectId: "coolercraftpro",
+      storageBucket: "coolercraftpro.firebasestorage.app",
+      messagingSenderId: "14162139652",
+      appId: "1:14162139652:web:e6149317962d123489b351",
+      measurementId: "G-DWXEQQVSZR"
+    };
+
+    var appInitOk = false;
+    var db = null;
+    try {
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+      db = firebase.firestore();
+      appInitOk = true;
+    } catch (e) {
+      document.getElementById("sync-status").textContent = "Init err: " + String(e);
+    }
+
+    var state = {
+      dispatches: [],
+      coolers: [],
+      tickets: [],
+      inventory: [],
+      motors: [],
+      outsourcedMotors: [],
+      pumps: [],
+      telemetry: [],
+      filter: "ALL",
+      activeSlide: 1,
+      autoSlide: false,
+      soundEnabled: true,
+      targets: { assembly: 30, qc: 25, dispatch: 20 },
+      lightMode: false,
+      lang: "EN",
+      timings: { ops: 30, tgt: 15, ad: 12 },
+      visibility: {
+        leftTower: true,
+        pipeline: true,
+        dispatch: true,
+        testing: true,
+        assembly: true,
+        tickets: true,
+        popups: true,
+        footer: true
+      },
+      remoteAds: [],
+      remoteManualUrls: null,
+      ads: {
+        urls: [],
+        title: "",
+        sub: "",
+        includeInAuto: true,
+        fillScreen: true,
+        muteVideo: true,
+        playFullVideo: true,
+        currentIndex: 0
+      }
+    };
+
+    try {
+      var savedTgt = localStorage.getItem("ccp_tv_daily_targets");
+      if (savedTgt) {
+        var pt = JSON.parse(savedTgt);
+        if (pt && pt.assembly) state.targets = pt;
+      }
+    } catch (e) {}
+
+    try {
+      var savedAds = localStorage.getItem("ccp_tv_ads_cfg");
+      if (savedAds) {
+        var pa = JSON.parse(savedAds);
+        if (pa) {
+          var rawUrls = Array.isArray(pa.urls) ? pa.urls : [];
+          var persistedUrls = [];
+          for (var ui = 0; ui < rawUrls.length; ui++) {
+            var uItem = String(rawUrls[ui] || "").trim();
+            if (uItem && uItem.toLowerCase().indexOf("blob:") !== 0) persistedUrls.push(uItem);
+          }
+          state.ads.urls = persistedUrls;
+          if (pa.title !== undefined) state.ads.title = pa.title;
+          if (pa.sub !== undefined) state.ads.sub = pa.sub;
+          if (pa.includeInAuto !== undefined) state.ads.includeInAuto = Boolean(pa.includeInAuto);
+          if (pa.fillScreen !== undefined) state.ads.fillScreen = Boolean(pa.fillScreen);
+          if (pa.muteVideo !== undefined) state.ads.muteVideo = Boolean(pa.muteVideo);
+          if (pa.playFullVideo !== undefined) state.ads.playFullVideo = Boolean(pa.playFullVideo);
+        }
+      }
+    } catch (e) {}
+
+    try {
+      var savedUi = localStorage.getItem("ccp_tv_mc_ui");
+      if (savedUi) {
+        var pu = JSON.parse(savedUi);
+        if (pu) {
+          if (pu.lightMode !== undefined) state.lightMode = Boolean(pu.lightMode);
+          if (pu.lang === "EN" || pu.lang === "HI" || pu.lang === "TE") state.lang = pu.lang;
+          if (pu.timings && pu.timings.ops) state.timings = pu.timings;
+        }
+      }
+    } catch (e) {}
+
+    var seenTicketStates = {};
+    var firstTicketSyncDone = false;
+    var seenDispatchSaleDates = {};
+    var firstDispatchSyncDone = false;
+    var seenCoolerSaleDates = {};
+    var firstCoolerSyncDone = false;
+    var flashTimer = null;
+    var autoSlideTimer = null;
+    var CLOSED = ["COMPLETED", "CLOSED", "RESOLVED", "DONE", "FIXED", "REPAIRED", "SOLVED", "DELIVERED", "REPLACED", "APPROVED", "REJECTED"];
+    var notifiedFixedTickets = {};
+
+    function mergeObj(a, b) {
+      var out = {};
+      var k;
+      if (a) { for (k in a) { if (a.hasOwnProperty(k)) out[k] = a[k]; } }
+      if (b) { for (k in b) { if (b.hasOwnProperty(k)) out[k] = b[k]; } }
+      return out;
+    }
+
+    function pick() {
+      for (var i = 0; i < arguments.length; i++) {
+        var v = arguments[i];
+        if (v !== undefined && v !== null && v !== "") return v;
+      }
+      return "";
+    }
+
+    function esc(s) {
+      return String(s || "")
+        .split("&").join("&amp;")
+        .split("<").join("&lt;")
+        .split(">").join("&gt;")
+        .split('"').join("&quot;")
+        .split("'").join("&#39;");
+    }
+
+    function pad2(n) { return n < 10 ? "0" + n : String(n); }
+
+    function todayKey() {
+      var d = new Date();
+      return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+    }
+
+    function toDateKey(v) {
+      if (!v) return "";
+      if (typeof v === "number" && v > 0) {
+        var dt = new Date(v);
+        if (isNaN(dt.getTime())) return "";
+        return dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
+      }
+      var s = String(v).trim();
+      if (s.length >= 10 && s.charAt(4) === "-" && s.charAt(7) === "-") return s.slice(0, 10);
+      var ms = Date.parse(s);
+      if (isNaN(ms)) return "";
+      var dt2 = new Date(ms);
+      return dt2.getFullYear() + "-" + pad2(dt2.getMonth() + 1) + "-" + pad2(dt2.getDate());
+    }
+
+    function getSortMs(item) {
+      var n = Number(pick(item.updatedAtMs, item.createdAtMs, item.ts, 0));
+      if (n > 0) return n;
+      var s = String(pick(item.createdAt, item.dispatchDate, item.date, ""));
+      var ms = Date.parse(s);
+      return isNaN(ms) ? 0 : ms;
+    }
+
+    function splitByToday(arr, fields) {
+      var tk = todayKey();
+      var t = [];
+      var p = [];
+      for (var i = 0; i < arr.length; i++) {
+        var item = arr[i];
+        var dk = "";
+        for (var j = 0; j < fields.length; j++) {
+          dk = toDateKey(item[fields[j]]);
+          if (dk) break;
+        }
+        if (dk && dk === tk) t.push(item);
+        else p.push(item);
+      }
+      return { t: t, p: p };
+    }
+
+    function dealerOf(item) {
+      return String(pick(item.wholesalerName, item.dealerName, item.dealer, item.company, "")).trim();
+    }
+
+    function complaintOf(t) {
+      return String(pick(t.complaintType, t.complaintDesc, t.complaints, t.reason, t.issue, t.description, "Service Request")).trim();
+    }
+
+    function isDealerTicket(t) {
+      if (String(t.source || "").toUpperCase() === "DEALER_APP") return true;
+      if (String(t.ticketNo || "").toUpperCase().indexOf("TCK-DLR-") === 0) return true;
+      if (t.dealerName) return true;
+      return false;
+    }
+
+    function isClosedStatus(st) {
+      var u = String(st || "").trim().toUpperCase();
+      if (!u) return false;
+      if (CLOSED.indexOf(u) !== -1) return true;
+      if (u.indexOf("FIX") !== -1 || u.indexOf("COMPLET") !== -1 || u.indexOf("RESOLV") !== -1 || u.indexOf("CLOS") !== -1 || u.indexOf("REPAIR") !== -1 || u.indexOf("DONE") !== -1) return true;
+      return false;
+    }
+
+    function dispatchInfo(d) {
+      var items = (d.scannedItems && d.scannedItems.length) ? d.scannedItems : ((d.units && d.units.length) ? d.units : []);
+      var qty = items.length ? items.length : (Number(pick(d.unitCount, d.qty, 1)) || 1);
+      var parts = [];
+      if (d.model || d.coolerModel) parts.push(pick(d.model, d.coolerModel));
+      if (items.length) {
+        var names = [];
+        for (var i = 0; i < items.length && i < 3; i++) {
+          var it = items[i];
+          var nm = typeof it === "string" ? it : pick(it.model, it.name, it.sn, it.coolerSn, "");
+          if (nm) names.push(nm);
+        }
+        if (names.length) parts.push(names.join(", "));
+      } else if (d.coolerSn || d.unitSn || d.sn) {
+        parts.push("SN: " + pick(d.coolerSn, d.unitSn, d.sn));
+      }
+      return { qty: qty, text: parts.length ? parts.join(" | ") : "Cooler Shipment" };
+    }
+
+    function toTitleCase(str) {
+      var words = String(str || "").trim().toLowerCase().split(" ");
+      var out = [];
+      for (var i = 0; i < words.length; i++) {
+        var w = words[i].trim();
+        if (w) out.push(w.charAt(0).toUpperCase() + w.slice(1));
+      }
+      return out.join(" ");
+    }
+
+    function normalizeStaffName(rawName, isFitter) {
+      var clean = String(rawName || "").trim();
+      if (!clean) return "Unassigned";
+      // Collapse multiple spaces
+      while (clean.indexOf("  ") !== -1) clean = clean.split("  ").join(" ");
+      var u = clean.toUpperCase();
+      if (isFitter && (u.indexOf("SERVICE TICKET") !== -1 || u.indexOf("TICKET LINK") !== -1)) {
+        return "Nitish Singh";
+      }
+      if (
+        u === "NITISH SINGH" ||
+        u === "NITESH SINGH" ||
+        u === "NITISH KUMAR SINGH" ||
+        u === "NITESH KUMAR SINGH" ||
+        u === "NITISH KUMAR" ||
+        u === "NITESH KUMAR" ||
+        u === "NITISH" ||
+        u === "NITESH"
+      ) {
+        return "Nitish Singh";
+      }
+      return toTitleCase(clean);
+    }
+
+    function isDefectiveObj(obj) {
+      if (!obj) return false;
+      if (obj.isDefective === true) return true;
+      var st = String(pick(obj.qcStatus, obj.status, "")).trim().toUpperCase();
+      if (st === "FAIL" || st === "DEFECT" || st === "DEFECTIVE" || st === "DEFECTIVE_REPLACED" || st === "REJECTED" || st === "SCRAP") return true;
+      return false;
+    }
+
+    function buildBoundSerialBlob(coolers, tickets, dispatches) {
+      var chunks = [];
+      var i, j, k;
+      for (i = 0; i < coolers.length; i++) {
+        var c = coolers[i];
+        if (c.sn) chunks.push(c.sn);
+        if (c.motorSn) chunks.push(c.motorSn);
+        if (c.pumpSn) chunks.push(c.pumpSn);
+        if (c.bondedReplacementSn) chunks.push(c.bondedReplacementSn);
+      }
+      for (i = 0; i < tickets.length; i++) {
+        var t = tickets[i];
+        if (t.coolerSn) chunks.push(t.coolerSn);
+        if (t.replacementPartSn && String(t.replacementPartSn).toUpperCase() !== "N/A") chunks.push(t.replacementPartSn);
+        if (t.defectiveSn && String(t.defectiveSn).toUpperCase() !== "N/A") chunks.push(t.defectiveSn);
+        if (t.replacementList && t.replacementList.length) {
+          for (j = 0; j < t.replacementList.length; j++) {
+            var rItem = t.replacementList[j];
+            chunks.push(typeof rItem === "string" ? rItem : JSON.stringify(rItem));
+          }
+        }
+        if (t.defectiveList && t.defectiveList.length) {
+          for (j = 0; j < t.defectiveList.length; j++) {
+            var dItem = t.defectiveList[j];
+            if (dItem && dItem.sn) chunks.push(dItem.sn);
+          }
+        }
+      }
+      for (i = 0; i < dispatches.length; i++) {
+        var d = dispatches[i];
+        if (d.coolerSn) chunks.push(d.coolerSn);
+        if (d.unitSn) chunks.push(d.unitSn);
+        if (d.sn) chunks.push(d.sn);
+        if (d.scannedItems && d.scannedItems.length) {
+          for (k = 0; k < d.scannedItems.length; k++) {
+            var si = d.scannedItems[k];
+            chunks.push(typeof si === "string" ? si : JSON.stringify(si));
+          }
+        }
+        if (d.units && d.units.length) {
+          for (k = 0; k < d.units.length; k++) {
+            var ui = d.units[k];
+            chunks.push(typeof ui === "string" ? ui : JSON.stringify(ui));
+          }
+        }
+        if (d.replacements && d.replacements.length) {
+          for (j = 0; j < d.replacements.length; j++) {
+            var rp = d.replacements[j];
+            if (rp) {
+              if (rp.replacementPart) chunks.push(rp.replacementPart);
+              if (rp.defectiveSn) chunks.push(rp.defectiveSn);
+              if (rp.unitSn) chunks.push(rp.unitSn);
+            }
+          }
+        }
+      }
+      return ("|" + chunks.join("|") + "|").toUpperCase();
+    }
+
+    function isCodeBound(code, boundBlob) {
+      var c = String(code || "").trim().toUpperCase();
+      if (!c || c === "N/A" || c.length < 3) return false;
+      return boundBlob.indexOf(c) !== -1;
+    }
+
+    function hasBoundFlag(obj) {
+      if (!obj) return false;
+      if (obj.isBound === true || obj.isUsed === true) return true;
+      var linked = String(pick(obj.coolerSn, obj.boundCooler, obj.usedInTicket, obj.ticketNo, obj.dispatchId, obj.assignedToCooler, "")).trim();
+      if (linked && linked.toUpperCase() !== "UNBOUND" && linked.toUpperCase() !== "FREE" && linked.toUpperCase() !== "N/A") return true;
+      var st = String(obj.status || "").trim().toUpperCase();
+      if (st === "USED" || st === "BOUND" || st === "ISSUED" || st === "CONSUMED" || st === "ASSIGNED" || st === "REPLACED" || st === "DISPATCHED" || st === "SOLD") return true;
+      return false;
+    }
+
+    function getFreeInventoryParts(allParts, boundBlob) {
+      var free = [];
+      for (var i = 0; i < allParts.length; i++) {
+        var p = allParts[i];
+        if (isDefectiveObj(p) || hasBoundFlag(p)) continue;
+        var pCode = String(pick(p.partCode, p.sn, p.id, "")).trim();
+        var pId = String(p.id || "").trim();
+        if (isCodeBound(pCode, boundBlob) || isCodeBound(pId, boundBlob)) continue;
+        free.push({
+          cat: "SPARE",
+          name: pick(p.partName, p.name, pCode, "Spare Part"),
+          sub: pick(p.brandName, p.brand, "Sri Devi"),
+          code: pCode || pId,
+          updatedAt: pick(p.updatedAt, p.createdAt, p.updatedAtMs, p.createdAtMs, p.ts, "")
+        });
+      }
+      return free;
+    }
+
+    function getFreeMotors(inhouse, outsourced, boundBlob) {
+      var free = [];
+      var seen = {};
+      var i, m, sn;
+      for (i = 0; i < inhouse.length; i++) {
+        m = inhouse[i];
+        sn = String(pick(m.sn, m.id, "")).trim();
+        var u = sn.toUpperCase();
+        if (!u || seen[u] || u.indexOf("OUT-") === 0) continue;
+        if (isDefectiveObj(m) || hasBoundFlag(m) || isCodeBound(sn, boundBlob)) continue;
+        seen[u] = true;
+        free.push({
+          cat: "MOTOR",
+          name: pick(m.model, "In-House Motor"),
+          sub: pick(m.material, "Copper") + (m.stackSize ? (" " + m.stackSize) : ""),
+          code: sn,
+          updatedAt: pick(m.date, m.createdAt, m.updatedAtMs, "")
+        });
+      }
+      for (i = 0; i < outsourced.length; i++) {
+        m = outsourced[i];
+        sn = String(pick(m.outSn, m.sn, m.id, "")).trim();
+        var u2 = sn.toUpperCase();
+        if (!u2 || seen[u2]) continue;
+        if (isDefectiveObj(m) || hasBoundFlag(m) || isCodeBound(sn, boundBlob)) continue;
+        seen[u2] = true;
+        free.push({
+          cat: "MOTOR",
+          name: pick(m.model, "Outsourced Motor"),
+          sub: pick(m.vendorName, "Vendor") + (m.material ? (" / " + m.material) : ""),
+          code: sn,
+          updatedAt: pick(m.receivedDate, m.purchaseDate, m.createdAt, m.updatedAtMs, "")
+        });
+      }
+      return free;
+    }
+
+    function getFreePumps(allPumps, boundBlob) {
+      var free = [];
+      var seen = {};
+      for (var i = 0; i < allPumps.length; i++) {
+        var p = allPumps[i];
+        var sn = String(pick(p.sn, p.id, "")).trim();
+        var u = sn.toUpperCase();
+        if (!u || seen[u]) continue;
+        if (isDefectiveObj(p) || hasBoundFlag(p) || isCodeBound(sn, boundBlob)) continue;
+        seen[u] = true;
+        free.push({
+          cat: "PUMP",
+          name: pick(p.model, "Water Pump"),
+          sub: pick(p.vendorName, "Sri Devi"),
+          code: sn,
+          updatedAt: pick(p.date, p.createdAt, p.updatedAtMs, "")
+        });
+      }
+      return free;
+    }
+
+    /* 3-LAYER BULLETPROOF TV AUDIO & VOICE ENGINE (HTML5 <audio> WAV + Cloud TTS + Local TTS) */
+    var sharedAudioCtx = null;
+    var cachedVoices = [];
+    var activeUtterance = null;
+    var speakTimer = null;
+    var audioUnlocked = false;
+    var chimeWavUri = "";
+    var sirenWavUri = "";
+
+    function buildWavDataUri(notes, gain) {
+      try {
+        var sr = 16000;
+        var noteLen = Math.floor(sr * 0.16);
+        var gapLen = Math.floor(sr * 0.04);
+        var totalSamples = notes.length * (noteLen + gapLen);
+        var dataBytes = totalSamples * 2;
+        var buf = new ArrayBuffer(44 + dataBytes);
+        var dv = new DataView(buf);
+        function ws(off, s) {
+          for (var i = 0; i < s.length; i++) dv.setUint8(off + i, s.charCodeAt(i));
+        }
+        ws(0, "RIFF");
+        dv.setUint32(4, 36 + dataBytes, true);
+        ws(8, "WAVE");
+        ws(12, "fmt ");
+        dv.setUint32(16, 16, true);
+        dv.setUint16(20, 1, true);
+        dv.setUint16(22, 1, true);
+        dv.setUint32(24, sr, true);
+        dv.setUint32(28, sr * 2, true);
+        dv.setUint16(32, 2, true);
+        dv.setUint16(34, 16, true);
+        ws(36, "data");
+        dv.setUint32(40, dataBytes, true);
+
+        var pos = 44;
+        var pi2 = 6.2831853;
+        for (var n = 0; n < notes.length; n++) {
+          var freq = notes[n];
+          for (var i = 0; i < noteLen; i++) {
+            var env = 1.0;
+            if (i < 240) env = i / 240;
+            else if (i > noteLen - 400) env = (noteLen - i) / 400;
+            var sVal = Math.sin((pi2 * freq * i) / sr) * gain * env;
+            var pcm = Math.max(-32767, Math.min(32767, Math.floor(sVal * 32767)));
+            dv.setInt16(pos, pcm, true);
+            pos += 2;
+          }
+          for (var g = 0; g < gapLen; g++) {
+            dv.setInt16(pos, 0, true);
+            pos += 2;
+          }
+        }
+
+        var u8 = new Uint8Array(buf);
+        var bin = "";
+        for (var b = 0; b < u8.length; b++) bin += String.fromCharCode(u8[b]);
+        return "data:audio/wav;base64," + btoa(bin);
+      } catch (e) {
+        return "";
+      }
+    }
+
+    chimeWavUri = buildWavDataUri([880, 1174, 1318], 0.75);
+    sirenWavUri = buildWavDataUri([960, 1320, 960, 1320, 960, 1320], 0.90);
+    var successWavUri = buildWavDataUri([523, 659, 784, 1046], 0.72);
+    var saleWavUri = buildWavDataUri([659, 880, 1046], 0.72);
+
+    function loadTtsVoices() {
+      try {
+        if (typeof window.speechSynthesis === "undefined") return [];
+        var list = window.speechSynthesis.getVoices();
+        if (list && list.length) cachedVoices = list;
+      } catch (e) {}
+      return cachedVoices;
+    }
+
+    try {
+      if (typeof window.speechSynthesis !== "undefined") {
+        loadTtsVoices();
+        if (typeof window.speechSynthesis.onvoiceschanged !== "undefined") {
+          window.speechSynthesis.onvoiceschanged = loadTtsVoices;
+        }
+      }
+    } catch (e) {}
+
+    function pickBestVoice() {
+      var list = loadTtsVoices();
+      if (!list || !list.length) return null;
+      var i, v, lang;
+      for (i = 0; i < list.length; i++) {
+        v = list[i];
+        lang = String(v.lang || "").toLowerCase();
+        if (lang.indexOf("en-in") === 0) return v;
+      }
+      for (i = 0; i < list.length; i++) {
+        v = list[i];
+        lang = String(v.lang || "").toLowerCase();
+        if (lang.indexOf("en") === 0) return v;
+      }
+      return list[0];
+    }
+
+    function hideUnlockPill() {
+      var p = document.getElementById("btn-unlock-audio");
+      if (p) p.style.display = "none";
+    }
+
+    function unlockTvAudio() {
+      audioUnlocked = true;
+      hideUnlockPill();
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) {
+          if (!sharedAudioCtx) sharedAudioCtx = new AC();
+          if (sharedAudioCtx.state === "suspended" && typeof sharedAudioCtx.resume === "function") {
+            sharedAudioCtx.resume();
+          }
+        }
+      } catch (e) {}
+      loadTtsVoices();
+    }
+
+    function playChime(mode) {
+      if (!state.soundEnabled) return;
+      var isLoud = (mode === true || mode === "loud");
+      var uri = isLoud ? sirenWavUri : (mode === "fixed" ? successWavUri : (mode === "sale" ? saleWavUri : chimeWavUri));
+      var playedHtml5 = false;
+      try {
+        var ap = document.getElementById("tv-alarm-player");
+        if (ap && uri) {
+          ap.pause();
+          ap.src = uri;
+          ap.volume = 1.0;
+          ap.currentTime = 0;
+          var pr = ap.play();
+          if (pr && typeof pr.catch === "function") {
+            pr.catch(function() {});
+          }
+          playedHtml5 = true;
+        }
+      } catch (e) {}
+      if (!playedHtml5) {
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!sharedAudioCtx) sharedAudioCtx = new AC();
+          var ctx = sharedAudioCtx;
+          var freqs = isLoud ? [880, 1174, 1318, 880, 1174] : [880, 1174, 1318];
+          var base = ctx.currentTime + 0.02;
+          for (var i = 0; i < freqs.length; i++) {
+            var osc = ctx.createOscillator();
+            var g = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.value = freqs[i];
+            var t0 = base + i * 0.15;
+            g.gain.setValueAtTime(0.45, t0);
+            g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.25);
+            osc.connect(g);
+            g.connect(ctx.destination);
+            osc.start(t0);
+            osc.stop(t0 + 0.28);
+          }
+        } catch (e2) {}
+      }
+    }
+
+    function speakViaLocalTts(text, showStatus) {
+      var hasTts = (typeof window.speechSynthesis !== "undefined" && typeof SpeechSynthesisUtterance !== "undefined");
+      if (!hasTts) {
+        playChime(true);
+        if (showStatus) {
+          var st0 = document.getElementById("sync-status");
+          if (st0) { st0.textContent = "Loud Siren Alarm Active"; st0.style.color = "#fde68a"; }
+        }
+        return;
+      }
+      try {
+        if (window.speechSynthesis.paused && typeof window.speechSynthesis.resume === "function") {
+          window.speechSynthesis.resume();
+        }
+        window.speechSynthesis.cancel();
+        setTimeout(function() {
+          try {
+            var u = new SpeechSynthesisUtterance(text);
+            var best = pickBestVoice();
+            if (best) { u.voice = best; u.lang = best.lang || "en-US"; }
+            else { u.lang = "en-US"; }
+            u.volume = 1.0;
+            u.rate = 0.92;
+            activeUtterance = u;
+            var started = false;
+            u.onstart = function() {
+              started = true;
+              if (showStatus) {
+                var st1 = document.getElementById("sync-status");
+                if (st1) { st1.textContent = "Local TV Voice Active"; st1.style.color = "#6ee7b7"; }
+              }
+            };
+            u.onend = function() { activeUtterance = null; };
+            u.onerror = function() {
+              activeUtterance = null;
+              playChime(true);
+            };
+            window.speechSynthesis.speak(u);
+            setTimeout(function() {
+              if (!started) {
+                playChime(true);
+                if (showStatus) {
+                  var st2 = document.getElementById("sync-status");
+                  if (st2) { st2.textContent = "TV TTS Unavailable - Loud Siren ON"; st2.style.color = "#fde68a"; }
+                }
+              }
+            }, 1400);
+          } catch (e2) {
+            playChime(true);
+          }
+        }, 120);
+      } catch (e) {
+        playChime(true);
+      }
+    }
+
+    function speakAlert(msg, showStatus) {
+      if (!state.soundEnabled) return;
+      var text = String(msg || "").trim();
+      if (!text) return;
+      if (text.length > 175) text = text.slice(0, 175);
+      if (speakTimer) { clearTimeout(speakTimer); speakTimer = null; }
+
+      // Layer 1: Cloud MP3 Voice via Native HTML5 <audio> (Works on Android 9 TVs without Google TTS!)
+      var vp = document.getElementById("tv-voice-player");
+      if (vp && navigator.onLine !== false) {
+        var fellBack = false;
+        function fallbackOnce() {
+          if (fellBack) return;
+          fellBack = true;
+          speakViaLocalTts(text, showStatus);
+        }
+        try {
+          var tl = state.lang === "HI" ? "hi" : (state.lang === "TE" ? "te" : "en");
+          var ttsUrl = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" + tl + "&q=" + encodeURIComponent(text);
+          vp.onplaying = function() {
+            fellBack = true;
+            if (showStatus) {
+              var st = document.getElementById("sync-status");
+              if (st) { st.textContent = "Cloud TV Voice Active"; st.style.color = "#6ee7b7"; }
+            }
+          };
+          vp.onerror = fallbackOnce;
+          vp.pause();
+          vp.src = ttsUrl;
+          vp.volume = 1.0;
+          var p = vp.play();
+          if (p && typeof p.catch === "function") {
+            p.catch(fallbackOnce);
+          }
+          speakTimer = setTimeout(function() {
+            if (!fellBack && (vp.paused || vp.readyState < 2)) {
+              fallbackOnce();
+            }
+          }, 2200);
+          return;
+        } catch (e) {
+          fallbackOnce();
+          return;
+        }
+      }
+      // Offline -> Layer 2 Local TTS / Layer 3 Siren
+      speakViaLocalTts(text, showStatus);
+    }
+
+    function itemOf(t) {
+      var m = String(pick(t.coolerModel, t.model, t.itemName, t.productName, "")).trim();
+      var part = String(pick(t.defectiveComponent, t.partName, "")).trim();
+      if (!part && t.defectiveList && t.defectiveList.length && t.defectiveList[0]) {
+        part = String(pick(t.defectiveList[0].name, t.defectiveList[0].partName, "")).trim();
+      }
+      if (m && part && part.toUpperCase() !== "N/A") return { main: m, part: part };
+      if (m) return { main: m, part: "Cooler Unit" };
+      if (part && part.toUpperCase() !== "N/A") return { main: part, part: "Component" };
+      return { main: "Air Cooler", part: "Unit" };
+    }
+
+    function serialOf(t) {
+      var sn = String(pick(t.coolerSn, t.serialCode, t.unitSn, t.defectiveSn, t.sn, "")).trim();
+      if (!sn && t.defectiveList && t.defectiveList.length && t.defectiveList[0]) {
+        sn = String(pick(t.defectiveList[0].sn, "")).trim();
+      }
+      return sn || "Not Provided";
+    }
+
+    var alertQueue = [];
+    var cmpCountdownTimer = null;
+    var cmpPageOpen = false;
+
+    function closeComplaintPage() {
+      var pg = document.getElementById("complaint-alert-page");
+      if (pg) pg.style.display = "none";
+      if (cmpCountdownTimer) { clearInterval(cmpCountdownTimer); cmpCountdownTimer = null; }
+      cmpPageOpen = false;
+      if (alertQueue.length > 0) {
+        var nextEv = alertQueue.shift();
+        setTimeout(function() { showEventAlertPage(nextEv); }, 350);
+      }
+    }
+
+    function enqueueEventAlert(ev) {
+      if (!ev) return;
+      if (!ev.force && state.visibility && state.visibility.popups === false) return;
+      if (cmpPageOpen) {
+        if (alertQueue.length < 10) alertQueue.push(ev);
+        return;
+      }
+      showEventAlertPage(ev);
+    }
+
+    function showEventAlertPage(ev) {
+      if (!ev) return;
+      if (state.activeSlide === 3) setSlide(1);
+      var banner = document.getElementById("complaint-flash-banner");
+      if (banner) banner.style.display = "none";
+
+      var pg = document.getElementById("complaint-alert-page");
+      if (pg) {
+        pg.className = ev.type === "fixed" ? "cmp-page mode-fixed" : (ev.type === "sale" ? "cmp-page mode-sale" : (ev.type === "announce" ? "cmp-page mode-announce" : "cmp-page"));
+      }
+
+      var srcBadge = document.getElementById("cmp-src-badge");
+      if (srcBadge) {
+        srcBadge.textContent = ev.badge;
+        srcBadge.className = ev.badgeCls || "cmp-src-tag mono";
+      }
+      document.getElementById("cmp-hdr-prefix").textContent = ev.hdrPrefix;
+      document.getElementById("cmp-ticket-no").textContent = ev.refNo;
+      document.getElementById("cmp-lbl-1").textContent = ev.lbl1;
+      document.getElementById("cmp-dealer").textContent = ev.val1;
+      document.getElementById("cmp-source-sub").textContent = ev.sub1;
+      document.getElementById("cmp-lbl-2").textContent = ev.lbl2;
+      document.getElementById("cmp-customer").textContent = ev.val2;
+      document.getElementById("cmp-mobile").textContent = ev.sub2;
+      document.getElementById("cmp-lbl-3").textContent = ev.lbl3;
+      document.getElementById("cmp-item").textContent = ev.val3;
+      document.getElementById("cmp-part").textContent = ev.sub3;
+      document.getElementById("cmp-lbl-4").textContent = ev.lbl4;
+      document.getElementById("cmp-serial").textContent = ev.val4;
+      document.getElementById("cmp-tech").textContent = ev.sub4;
+      var lbl5 = document.getElementById("cmp-lbl-5");
+      if (lbl5) {
+        lbl5.textContent = ev.lbl5;
+        lbl5.style.color = ev.type === "fixed" ? "#6ee7b7" : (ev.type === "sale" ? "#7dd3fc" : "#fda4af");
+      }
+      document.getElementById("cmp-issue").textContent = ev.val5;
+      document.getElementById("cmp-time").textContent = new Date().toLocaleTimeString("en-IN", { hour12: true });
+
+      if (pg) pg.style.display = "block";
+      cmpPageOpen = true;
+
+      var totalSecs = ev.secs || 15;
+      var left = totalSecs;
+      var cdEl = document.getElementById("cmp-countdown");
+      var barEl = document.getElementById("cmp-prog-bar");
+      if (cdEl) cdEl.textContent = String(left);
+      if (barEl) barEl.style.width = "100%";
+
+      if (cmpCountdownTimer) clearInterval(cmpCountdownTimer);
+      cmpCountdownTimer = setInterval(function() {
+        left--;
+        if (cdEl) cdEl.textContent = String(Math.max(0, left));
+        if (barEl) barEl.style.width = Math.max(0, Math.round((left * 100) / totalSecs)) + "%";
+        if (left <= 0) closeComplaintPage();
+      }, 1000);
+
+      playChime(ev.chimeMode || false);
+      setTimeout(function() {
+        speakAlert(ev.spoken, false);
+      }, 650);
+    }
+
+    function triggerComplaintFlash(t) {
+      var isDlr = isDealerTicket(t);
+      var dlrName = dealerOf(t) || (isDlr ? "Dealer" : "Own Factory System");
+      var custName = String(pick(t.customerName, t.customer, dlrName, "Walk-in Customer")).trim();
+      var mob = String(pick(t.mobile, t.phone, t.customerMobile, "N/A")).trim();
+      var itm = itemOf(t);
+      var sn = serialOf(t);
+      var snSpoken = sn === "Not Provided" ? "not provided" : sn.split("-").join(" ");
+      var issue = complaintOf(t);
+      var desc = String(pick(t.complaintDesc, "")).trim();
+      var fullIssue = (desc && desc.toLowerCase() !== issue.toLowerCase()) ? (issue + " - " + desc) : issue;
+      var tNo = String(pick(t.ticketNo, t.id, "NEW")).trim();
+      var tech = String(pick(t.technicianName, "Unassigned")).trim();
+
+      var spoken = "";
+      if (state.lang === "HI") {
+        spoken = "Dhyan dein! Nayi complaint aayi hai. " + (isDlr ? ("Dealer " + dlrName) : "Factory system") + ". Customer: " + custName + ". Item: " + itm.main + ". Serial number: " + snSpoken + ". Issue: " + issue;
+      } else {
+        spoken = (isDlr ? ("New dealer complaint from " + dlrName) : "New system complaint received") + ". Customer: " + custName + ". Item: " + itm.main + ". Serial number: " + snSpoken + ". Issue: " + issue;
+      }
+
+      enqueueEventAlert({
+        type: "complaint",
+        secs: 18,
+        chimeMode: false,
+        badge: isDlr ? "DEALER COMPLAINT" : "OWN SYSTEM COMPLAINT",
+        badgeCls: isDlr ? "cmp-src-tag mono" : "cmp-src-tag cmp-src-factory mono",
+        hdrPrefix: "NEW COMPLAINT RECEIVED",
+        refNo: tNo,
+        lbl1: "01 // DEALER / SOURCE NAME",
+        val1: dlrName,
+        sub1: isDlr ? "Raised via Dealer Portal" : "Raised in Factory / Own System",
+        lbl2: "02 // CUSTOMER NAME",
+        val2: custName,
+        sub2: "Mobile: " + mob,
+        lbl3: "03 // ITEM / MODEL NAME",
+        val3: itm.main,
+        sub3: "Component: " + itm.part,
+        lbl4: "04 // SERIAL NUMBER",
+        val4: sn,
+        sub4: "Technician: " + tech,
+        lbl5: "REPORTED COMPLAINT / ISSUE",
+        val5: fullIssue,
+        spoken: spoken
+      });
+    }
+
+    function triggerComplaintFixed(t) {
+      var isDlr = isDealerTicket(t);
+      var dlrName = dealerOf(t) || (isDlr ? "Dealer" : "Own Factory System");
+      var custName = String(pick(t.customerName, t.customer, dlrName, "Customer")).trim();
+      var mob = String(pick(t.mobile, t.phone, t.customerMobile, "N/A")).trim();
+      var itm = itemOf(t);
+      var sn = serialOf(t);
+      var snSpoken = sn === "Not Provided" ? "not provided" : sn.split("-").join(" ");
+      var tech = String(pick(t.technicianName, "Service Team")).trim();
+      var st = String(t.status || "COMPLETED").toUpperCase();
+      var tNo = String(pick(t.ticketNo, t.id, "TICKET")).trim();
+      var repList = (t.replacementList && t.replacementList.length) ? t.replacementList.join(", ") : String(pick(t.replacementPartSn, ""));
+      var issue = complaintOf(t);
+      var summaryTxt = "Status: " + st + " | Issue: " + issue + (repList ? (" | Replaced: " + repList) : "");
+
+      var spoken = "";
+      if (state.lang === "HI") {
+        spoken = "Complaint fix ho gayi hai. Ticket " + tNo + ". Customer: " + custName + ". Item: " + itm.main + ". Serial number: " + snSpoken + ". Fixed by " + tech;
+      } else {
+        spoken = "Complaint fixed and closed. Customer: " + custName + ". Item: " + itm.main + ". Serial number: " + snSpoken + ". Fixed by " + tech;
+      }
+
+      enqueueEventAlert({
+        type: "fixed",
+        secs: 14,
+        chimeMode: "fixed",
+        badge: "COMPLAINT FIXED",
+        badgeCls: "cmp-src-tag mono",
+        hdrPrefix: "SERVICE COMPLETED",
+        refNo: tNo,
+        lbl1: "01 // DEALER / SOURCE",
+        val1: dlrName,
+        sub1: "Status: " + st,
+        lbl2: "02 // CUSTOMER NAME",
+        val2: custName,
+        sub2: "Mobile: " + mob,
+        lbl3: "03 // ITEM / MODEL NAME",
+        val3: itm.main,
+        sub3: repList ? ("Replaced: " + repList) : ("Component: " + itm.part),
+        lbl4: "04 // SERIAL NUMBER",
+        val4: sn,
+        sub4: "Fixed By: " + tech,
+        lbl5: "RESOLUTION SUMMARY",
+        val5: summaryTxt,
+        spoken: spoken
+      });
+    }
+
+    function triggerDealerSaleDate(record, fromCooler) {
+      var dlrName = dealerOf(record) || (fromCooler ? "Dealer / Retail" : "Dealer");
+      var saleDate = String(pick(record.dealerSaleDate, "")).trim() || todayKey();
+      var note = String(pick(record.dealerSaleNote, record.notes, "Warranty period activated from dealer sale date")).trim();
+      var info = fromCooler ? { qty: 1, text: pick(record.model, record.name, "Air Cooler") } : dispatchInfo(record);
+      var sn = fromCooler ? String(pick(record.sn, record.id, "N/A")) : String(pick(record.coolerSn, record.unitSn, record.sn, (record.scannedItems && record.scannedItems.length ? record.scannedItems.slice(0, 2).join(", ") : ""), record.dispatchId, record.id, "N/A"));
+      var refNo = String(pick(record.dispatchId, record.sn, record.id, "SALE")).trim();
+      var wMonths = record.warrantyMonths ? (record.warrantyMonths + " Months Warranty") : "Warranty Active";
+
+      var spoken = "";
+      if (state.lang === "HI") {
+        spoken = "Dealer sale date update hui hai. Dealer " + dlrName + ". Sale date: " + saleDate + ". Item: " + info.text + ". Units: " + info.qty;
+      } else {
+        spoken = "Dealer sale date added by " + dlrName + ". Sale date: " + saleDate + ". Item: " + info.text + ". Quantity: " + info.qty;
+      }
+
+      enqueueEventAlert({
+        type: "sale",
+        secs: 14,
+        chimeMode: "sale",
+        badge: "DEALER SALE DATE",
+        badgeCls: "cmp-src-tag mono",
+        hdrPrefix: "SALE DATE UPDATED",
+        refNo: refNo,
+        lbl1: "01 // DEALER NAME",
+        val1: dlrName,
+        sub1: fromCooler ? "Cooler Unit Sale Registered" : "Dispatch Sale Date Updated",
+        lbl2: "02 // DEALER SALE DATE",
+        val2: saleDate,
+        sub2: wMonths,
+        lbl3: "03 // ITEM / MODEL",
+        val3: info.text,
+        sub3: "Quantity: " + info.qty + " Unit(s)",
+        lbl4: "04 // SERIAL / DISPATCH ID",
+        val4: sn,
+        sub4: "Dispatch Ref: " + refNo,
+        lbl5: "SALE NOTE / WARRANTY STATUS",
+        val5: note,
+        spoken: spoken
+      });
+    }
+
+    function isImageUrl(u) {
+      var low = String(u || "").trim().toLowerCase();
+      if (low.indexOf("data:image") === 0) return true;
+      var qIdx = low.indexOf("?");
+      if (qIdx !== -1) low = low.slice(0, qIdx);
+      var hIdx = low.indexOf("#");
+      if (hIdx !== -1) low = low.slice(0, hIdx);
+      var exts = [".jpg", ".jpeg", ".png", ".gif", ".webp", ".bmp", ".svg"];
+      for (var i = 0; i < exts.length; i++) {
+        var e = exts[i];
+        if (low.length >= e.length && low.slice(low.length - e.length) === e) return true;
+      }
+      return false;
+    }
+
+    function isVideoUrl(u) {
+      var low = String(u || "").trim().toLowerCase();
+      if (low.indexOf("blob:") === 0 || low.indexOf("data:video") === 0) return true;
+      var qIdx = low.indexOf("?");
+      if (qIdx !== -1) low = low.slice(0, qIdx);
+      var hIdx = low.indexOf("#");
+      if (hIdx !== -1) low = low.slice(0, hIdx);
+      var exts = [".mp4", ".webm", ".ogg", ".ogv", ".m4v", ".mov"];
+      for (var i = 0; i < exts.length; i++) {
+        var e = exts[i];
+        if (low.length >= e.length && low.slice(low.length - e.length) === e) return true;
+      }
+      return false;
+    }
+
+    var localMp4BlobUrls = [];
+    var adVideoPlayingFull = false;
+
+    function stopActiveAdVideo() {
+      adVideoPlayingFull = false;
+      try {
+        var v = document.getElementById("ad-video");
+        if (v) {
+          v.onended = null;
+          v.onerror = null;
+          v.pause();
+          v.removeAttribute("src");
+          v.load();
+        }
+      } catch (e) {}
+    }
+
+    function advanceAutoSlideNow() {
+      if (!state.autoSlide) return;
+      var maxSlide = state.ads.includeInAuto ? 3 : 2;
+      var next = state.activeSlide + 1;
+      if (next > maxSlide) next = 1;
+      if (next === 3 && state.ads.urls && state.ads.urls.length > 1) {
+        state.ads.currentIndex = (state.ads.currentIndex + 1) % state.ads.urls.length;
+      }
+      setSlide(next);
+      scheduleNextAutoSlide();
+    }
+
+    function renderAdSlide() {
+      var box = document.getElementById("ad-content");
+      if (!box) return;
+      stopActiveAdVideo();
+      var urls = state.ads.urls || [];
+      var cleanUrls = [];
+      for (var i = 0; i < urls.length; i++) {
+        var u = String(urls[i] || "").trim();
+        if (u) cleanUrls.push(u);
+      }
+      var titleTxt = String(state.ads.title || "").trim();
+      var subTxt = String(state.ads.sub || "").trim();
+      var vw = window.innerWidth || document.documentElement.clientWidth || 1280;
+      var vh = window.innerHeight || document.documentElement.clientHeight || 720;
+      var adOverlay = document.getElementById("slide-3");
+      if (adOverlay) { adOverlay.style.width = vw + "px"; adOverlay.style.height = vh + "px"; }
+      box.style.width = vw + "px";
+      box.style.height = vh + "px";
+
+      if (cleanUrls.length) {
+        if (state.ads.currentIndex >= cleanUrls.length) state.ads.currentIndex = 0;
+        var curUrl = cleanUrls[state.ads.currentIndex];
+        var overlayBar = "";
+        if (titleTxt || subTxt) {
+          var counter = cleanUrls.length > 1 ? (" (" + (state.ads.currentIndex + 1) + "/" + cleanUrls.length + ")") : "";
+          overlayBar = '<div class="ad-fs-bar">' +
+            (titleTxt ? ('<div class="ad-caption">' + esc(titleTxt) + esc(counter) + '</div>') : "") +
+            (subTxt ? ('<div class="ad-sub mono">' + esc(subTxt) + '</div>') : "") +
+          '</div>';
+        }
+        if (isVideoUrl(curUrl)) {
+          var vidCls = state.ads.fillScreen ? "ad-fs-video" : "ad-fs-video fit-contain";
+          var shouldWaitFull = Boolean(state.autoSlide && state.ads.playFullVideo);
+          var loopAttr = shouldWaitFull ? "" : " loop";
+          var muteAttr = state.ads.muteVideo ? " muted" : "";
+          box.innerHTML =
+            '<video id="ad-video" class="' + vidCls + '" width="' + vw + '" height="' + vh + '" style="width:' + vw + 'px;height:' + vh + 'px;" autoplay playsinline webkit-playsinline preload="auto"' + loopAttr + muteAttr + ' src="' + esc(curUrl) + '"></video>' +
+            overlayBar;
+          var vid = document.getElementById("ad-video");
+          if (vid) {
+            vid.muted = Boolean(state.ads.muteVideo);
+            if (shouldWaitFull) {
+              adVideoPlayingFull = true;
+              vid.onended = function() {
+                if (state.activeSlide === 3 && state.autoSlide) {
+                  advanceAutoSlideNow();
+                }
+              };
+            }
+            vid.onerror = function() {
+              if (state.activeSlide === 3 && state.autoSlide) {
+                setTimeout(advanceAutoSlideNow, 2500);
+              }
+            };
+            var pr = vid.play();
+            if (pr && typeof pr.catch === "function") {
+              pr.catch(function() {
+                // Fallback to muted autoplay if TV browser blocks unmuted video
+                try {
+                  vid.muted = true;
+                  var pr2 = vid.play();
+                  if (pr2 && typeof pr2.catch === "function") pr2.catch(function() {});
+                } catch (e2) {}
+              });
+            }
+          }
+        } else if (isImageUrl(curUrl)) {
+          var imgCls = state.ads.fillScreen ? "ad-fs-img" : "ad-fs-img fit-contain";
+          box.innerHTML = '<img id="ad-img" class="' + imgCls + '" style="width:' + vw + 'px;height:' + vh + 'px;" src="' + esc(curUrl) + '" alt="Promo Banner" />' + overlayBar;
+        } else {
+          box.innerHTML = '<iframe id="ad-iframe" class="ad-fs-frame" width="' + vw + '" height="' + vh + '" style="width:' + vw + 'px;height:' + vh + 'px;" src="' + esc(curUrl) + '" frameborder="0" scrolling="no"></iframe>' + overlayBar;
+        }
+      } else {
+        box.innerHTML =
+          '<table class="ad-fallback-tbl"><tr><td class="ad-fallback-cell">' +
+            '<div class="ad-tag mono">FULL-SCREEN PROMO DISPLAY (HTML / IMG / MP4)</div>' +
+            '<div style="font-size:38px;font-weight:900;color:#ffffff;line-height:1.2;">' + esc(titleTxt || "SRI DEVI ENTERPRISES") + '</div>' +
+            '<div style="font-size:18px;color:#7dd3fc;margin-top:14px;">' + esc(subTxt || "Click Ad button in header to add promo.mp4, ad1.jpg or heatrix-urus-tv-fixed.html") + '</div>' +
+          '</td></tr></table>';
+      }
+    }
+
+    function setSlide(num) {
+      if (state.activeSlide === 3 && num !== 3) {
+        stopActiveAdVideo();
+      }
+      state.activeSlide = num;
+      document.getElementById("slide-1").style.display = (num === 1) ? "table" : "none";
+      document.getElementById("slide-2").style.display = (num === 2) ? "table" : "none";
+      document.getElementById("slide-3").style.display = (num === 3) ? "block" : "none";
+      document.getElementById("btn-slide-1").className = (num === 1) ? "tab-btn active" : "tab-btn";
+      document.getElementById("btn-slide-2").className = (num === 2) ? "tab-btn active" : "tab-btn";
+      document.getElementById("btn-slide-3").className = (num === 3) ? "tab-btn active" : "tab-btn";
+      if (num === 3) {
+        renderAdSlide();
+      } else {
+        var adBox = document.getElementById("ad-content");
+        if (adBox) adBox.innerHTML = "";
+      }
+    }
+
+    function scheduleNextAutoSlide() {
+      if (autoSlideTimer) { clearTimeout(autoSlideTimer); autoSlideTimer = null; }
+      if (!state.autoSlide) return;
+      // If Slide 3 is playing an MP4 with Play Full Video ON, let vid.onended advance it (with 180s safety cap)
+      if (state.activeSlide === 3 && adVideoPlayingFull) {
+        autoSlideTimer = setTimeout(advanceAutoSlideNow, 180000);
+        return;
+      }
+      var waitSec = state.activeSlide === 1 ? state.timings.ops : (state.activeSlide === 2 ? state.timings.tgt : state.timings.ad);
+      if (!waitSec || waitSec < 5) waitSec = 15;
+      autoSlideTimer = setTimeout(advanceAutoSlideNow, waitSec * 1000);
+    }
+
+    function toggleAutoSlide() {
+      state.autoSlide = !state.autoSlide;
+      var btn = document.getElementById("btn-autoslide");
+      btn.textContent = state.autoSlide ? "Auto:SMART" : "Auto:OFF";
+      btn.className = state.autoSlide ? "ctl-btn sky" : "ctl-btn";
+      if (state.autoSlide) {
+        scheduleNextAutoSlide();
+      } else if (autoSlideTimer) {
+        clearTimeout(autoSlideTimer);
+        autoSlideTimer = null;
+      }
+    }
+
+    function buildProgressBar(label, actual, target, colorHex) {
+      var safeTgt = Number(target || 1);
+      if (safeTgt < 1) safeTgt = 1;
+      var pct = Math.round((actual * 100) / safeTgt);
+      if (pct > 100) pct = 100;
+      var tagCls = pct >= 100 ? "b-pass" : (pct >= 50 ? "b-pend" : "b-prev");
+      var tagTxt = pct >= 100 ? "DONE" : (pct + "%");
+      return '<div class="prog-wrap">' +
+        '<table class="row-tbl"><tr>' +
+          '<td style="font-size:12px;font-weight:800;">' + esc(label) + '</td>' +
+          '<td class="mono" style="text-align:right;font-size:11px;font-weight:800;">' + esc(actual) + ' / ' + esc(safeTgt) + ' <span class="badge ' + tagCls + '">' + tagTxt + '</span></td>' +
+        '</tr></table>' +
+        '<div class="prog-track"><div class="prog-fill" style="width:' + pct + '%;background:' + colorHex + ';"></div></div>' +
+      '</div>';
+    }
+
+    function matchFilter(text) {
+      if (state.filter === "ALL") return true;
+      return String(text || "").toUpperCase().indexOf(state.filter) !== -1;
+    }
+
+    var domCache = {};
+    function setHtmlSafe(id, html) {
+      if (domCache[id] === html) return;
+      domCache[id] = html;
+      var el = document.getElementById(id);
+      if (el) el.innerHTML = html;
+    }
+
+    function renderAll() {
+      var dealerMap = {};
+      var i;
+      for (i = 0; i < state.dispatches.length; i++) {
+        var dn = dealerOf(state.dispatches[i]).toUpperCase();
+        if (dn) dealerMap[dn] = true;
+      }
+      for (i = 0; i < state.tickets.length; i++) {
+        var tn = dealerOf(state.tickets[i]).toUpperCase();
+        if (tn) dealerMap[tn] = true;
+      }
+      var dealers = Object.keys(dealerMap).sort();
+      var sel = document.getElementById("dealer-filter");
+      var cur = sel.value || "ALL";
+      var opts = '<option value="ALL">All Dealers</option>';
+      for (i = 0; i < dealers.length; i++) {
+        opts += '<option value="' + esc(dealers[i]) + '">' + esc(dealers[i]) + '</option>';
+      }
+      sel.innerHTML = opts;
+      sel.value = dealerMap[cur] ? cur : "ALL";
+      state.filter = sel.value;
+
+      var fDsp = [];
+      for (i = 0; i < state.dispatches.length; i++) {
+        if (matchFilter(dealerOf(state.dispatches[i]) + " " + (state.dispatches[i].model || ""))) fDsp.push(state.dispatches[i]);
+      }
+      var fClr = [];
+      for (i = 0; i < state.coolers.length; i++) {
+        if (matchFilter((state.coolers[i].model || "") + " " + (state.coolers[i].brand || "") + " " + dealerOf(state.coolers[i]))) fClr.push(state.coolers[i]);
+      }
+      var fTck = [];
+      for (i = 0; i < state.tickets.length; i++) {
+        if (matchFilter(dealerOf(state.tickets[i]) + " " + (state.tickets[i].customerName || "") + " " + complaintOf(state.tickets[i]))) fTck.push(state.tickets[i]);
+      }
+
+      var dS = splitByToday(fDsp, ["dispatchDate", "date", "createdAt", "updatedAtMs", "createdAtMs", "ts"]);
+      var cS = splitByToday(fClr, ["createdAt", "updatedAtMs", "createdAtMs", "ts"]);
+      var tS = splitByToday(fTck, ["createdAt", "updatedAtMs", "createdAtMs", "ts"]);
+      var boundBlob = buildBoundSerialBlob(state.coolers, state.tickets, state.dispatches);
+      var freeSpares = getFreeInventoryParts(state.inventory, boundBlob);
+      var freeMotors = getFreeMotors(state.motors, state.outsourcedMotors, boundBlob);
+      var freePumps = getFreePumps(state.pumps, boundBlob);
+      var allUnbound = freeSpares.concat(freeMotors).concat(freePumps);
+      var totalUnbound = allUnbound.length;
+      var sS = splitByToday(allUnbound, ["updatedAt"]);
+
+      var tUnits = 0;
+      var pUnits = 0;
+      for (i = 0; i < dS.t.length; i++) tUnits += dispatchInfo(dS.t[i]).qty;
+      for (i = 0; i < dS.p.length; i++) pUnits += dispatchInfo(dS.p[i]).qty;
+
+      var qcToday = 0;
+      var qcPrev = 0;
+      var qcFail = 0;
+      for (i = 0; i < cS.t.length; i++) { if (String(cS.t[i].qcStatus || "").toUpperCase() === "PASS") qcToday++; }
+      for (i = 0; i < cS.p.length; i++) { if (String(cS.p[i].qcStatus || "").toUpperCase() === "PASS") qcPrev++; }
+      for (i = 0; i < fClr.length; i++) { if (String(fClr[i].qcStatus || "").toUpperCase() === "FAIL") qcFail++; }
+
+      var openToday = 0;
+      var openPrev = 0;
+      var dlrTckCount = 0;
+      for (i = 0; i < tS.t.length; i++) { if (!isClosedStatus(tS.t[i].status)) openToday++; }
+      for (i = 0; i < tS.p.length; i++) { if (!isClosedStatus(tS.p[i].status)) openPrev++; }
+      for (i = 0; i < fTck.length; i++) { if (isDealerTicket(fTck[i])) dlrTckCount++; }
+
+      var uniqueDealers = {};
+      for (i = 0; i < fDsp.length; i++) {
+        var ud = dealerOf(fDsp[i]).toUpperCase();
+        if (ud) uniqueDealers[ud] = true;
+      }
+      var dlrCount = Object.keys(uniqueDealers).length;
+
+      var lowStockCount = (freeSpares.length <= 2 ? 1 : 0) + (freeMotors.length <= 2 ? 1 : 0) + (freePumps.length <= 2 ? 1 : 0);
+
+      var expCount = 0;
+      var nowMs = Date.now();
+      for (i = 0; i < fDsp.length; i++) {
+        var exp = pick(fDsp[i].warrantyExpiryDate, fDsp[i].warrantyExpiry, "");
+        if (exp) {
+          var diff = Date.parse(exp) - nowMs;
+          if (!isNaN(diff) && diff <= 2592000000) expCount++;
+        }
+      }
+
+      var qcTotalAll = qcToday + qcPrev + qcFail;
+      var qcPct = qcTotalAll > 0 ? Math.round(((qcToday + qcPrev) * 100) / qcTotalAll) : 100;
+
+      // OVERALL DAILY MISSION GAUGE %
+      var pAsm = Math.min(100, Math.round((cS.t.length * 100) / Math.max(1, state.targets.assembly)));
+      var pQc = Math.min(100, Math.round((qcToday * 100) / Math.max(1, state.targets.qc)));
+      var pDsp = Math.min(100, Math.round((tUnits * 100) / Math.max(1, state.targets.dispatch)));
+      var overallPct = Math.round((pAsm + pQc + pDsp) / 3);
+      var arcOffset = Math.round(220 - (220 * overallPct) / 100);
+      var arcColor = overallPct >= 80 ? "#34d399" : (overallPct >= 40 ? "#38bdf8" : "#fbbf24");
+
+      var arcEl = document.getElementById("gauge-arc");
+      if (arcEl) {
+        arcEl.setAttribute("stroke-dashoffset", String(arcOffset));
+        arcEl.setAttribute("stroke", arcColor);
+      }
+      var gpEl = document.getElementById("gauge-pct");
+      if (gpEl) {
+        gpEl.textContent = overallPct + "%";
+        gpEl.setAttribute("fill", arcColor);
+      }
+      document.getElementById("gauge-sub").textContent = "ASM " + pAsm + "% | QC " + pQc + "% | DSP " + pDsp + "%";
+
+      // FACTORY HEALTH SCORE PILL
+      var healthScore = Math.max(10, Math.min(100, qcPct - (openToday * 4) - (lowStockCount * 3)));
+      var hp = document.getElementById("health-pill");
+      if (hp) {
+        hp.textContent = healthScore + "% " + (healthScore >= 85 ? "OPTIMAL" : (healthScore >= 65 ? "WATCH" : "ALERT"));
+        hp.className = "health-pill mono" + (healthScore >= 85 ? "" : (healthScore >= 65 ? " health-warn" : " health-crit"));
+      }
+
+      // LEFT TELEMETRY TOWER
+      document.getElementById("kpi-dispatched").textContent = dS.t.length;
+      document.getElementById("kpi-dispatched-prev").textContent = "Prev: " + dS.p.length;
+      document.getElementById("kpi-dispatched-sub").textContent = tUnits + "T / " + pUnits + "P U";
+      document.getElementById("bar-dsp").style.width = pDsp + "%";
+
+      document.getElementById("kpi-assembly").textContent = cS.t.length;
+      document.getElementById("kpi-assembly-prev").textContent = "Prev: " + cS.p.length;
+      document.getElementById("bar-asm").style.width = pAsm + "%";
+
+      document.getElementById("kpi-qc-pass").textContent = qcToday;
+      document.getElementById("kpi-qc-prev").textContent = "Prev: " + qcPrev;
+      document.getElementById("kpi-qc-fail").textContent = qcPct + "% Pass | " + qcFail + " Fail";
+      document.getElementById("bar-qc").style.width = pQc + "%";
+
+      document.getElementById("kpi-complaints").textContent = openToday;
+      document.getElementById("kpi-complaints-sub").textContent = "Prev:" + openPrev + " | Dlr:" + dlrTckCount;
+      document.getElementById("kpi-card-complaints").className = openToday > 0 ? "mini-kpi mk-rose mk-alert" : "mini-kpi mk-rose";
+
+      document.getElementById("kpi-lowstock").textContent = totalUnbound;
+      document.getElementById("kpi-warranty-sub").textContent = "M:" + freeMotors.length + " P:" + freePumps.length + " S:" + freeSpares.length;
+      document.getElementById("kpi-card-lowstock").className = totalUnbound <= 3 ? "mini-kpi mk-purple mk-alert" : "mini-kpi mk-purple";
+
+      // 4-STAGE FACTORY FLOW PIPELINE
+      document.getElementById("pipe-stock").textContent = totalUnbound;
+      document.getElementById("pipe-stock-sub").textContent = "M:" + freeMotors.length + " | P:" + freePumps.length + " | S:" + freeSpares.length;
+      document.getElementById("pipe-asm").textContent = cS.t.length;
+      document.getElementById("pipe-asm-sub").textContent = "Target:" + state.targets.assembly + " | Prev:" + cS.p.length;
+      document.getElementById("pipe-qc").textContent = qcToday;
+      document.getElementById("pipe-qc-sub").textContent = qcPct + "% Pass | " + qcFail + " Fail";
+      document.getElementById("pipe-dsp").textContent = tUnits + " U";
+      document.getElementById("pipe-dsp-sub").textContent = dS.t.length + " Trips | " + dlrCount + " Dealers";
+
+      // BADGES
+      document.getElementById("badge-dispatch").textContent = "T:" + dS.t.length + " | P:" + dS.p.length;
+      document.getElementById("badge-assembly").textContent = "T:" + cS.t.length + " | P:" + cS.p.length;
+      document.getElementById("badge-tickets").textContent = "OPEN:" + openToday + " | P:" + openPrev;
+      document.getElementById("badge-stock").textContent = "M:" + freeMotors.length + " | P:" + freePumps.length + " | SPARE:" + freeSpares.length;
+
+      // FEED 1: DISPATCHES (Today vs Previous strictly separated)
+      var html = "";
+      if (!dS.t.length && !dS.p.length) {
+        html = '<div class="today-zero-bar mono">TODAY DISPATCH: <strong>0 U</strong> &bull; PREVIOUS: <strong>0 U</strong></div>';
+      } else {
+        if (!dS.t.length) {
+          html += '<div class="today-zero-bar mono"><span class="badge b-prev">TODAY</span> <strong>0 Units Dispatched Today</strong> &nbsp;|&nbsp; Prev Total: <strong>' + pUnits + ' U</strong></div>';
+        } else {
+          for (i = 0; i < dS.t.length && i < 3; i++) {
+            var dtRow = dS.t[i];
+            var dtInfo = dispatchInfo(dtRow);
+            html += '<div class="row-card row-disp"><table class="row-tbl"><tr>' +
+              '<td style="width:74%;">' +
+                '<div class="r-title"><span class="badge mono b-today">TODAY</span>' + esc(dealerOf(dtRow) || "Dealer") + '</div>' +
+                '<div class="r-sub" style="color:#38bdf8;font-weight:600;">' + esc(dtInfo.text) + '</div>' +
+              '</td>' +
+              '<td style="width:26%;text-align:right;" class="mono">' +
+                '<div><span class="badge b-unit">' + esc(dtInfo.qty) + ' U</span></div>' +
+                '<div style="font-size:8.5px;color:#64748b;margin-top:1px;">' + esc(pick(dtRow.dispatchId, dtRow.id, "")) + '</div>' +
+              '</td>' +
+            '</tr></table></div>';
+          }
+        }
+        var prevSlots = dS.t.length === 0 ? 3 : Math.max(0, 3 - Math.min(dS.t.length, 3));
+        if (prevSlots > 0 && dS.p.length) {
+          html += '<div class="prev-sep mono">PREVIOUS DATE DISPATCHES (' + dS.p.length + ' Trips / ' + pUnits + ' U)</div>';
+          for (i = 0; i < dS.p.length && i < prevSlots; i++) {
+            var dpRow = dS.p[i];
+            var dpInfo = dispatchInfo(dpRow);
+            var dpDate = toDateKey(pick(dpRow.dispatchDate, dpRow.date, dpRow.createdAt, dpRow.updatedAtMs, "")) || "PREV";
+            html += '<div class="row-card" style="border-left-color:#64748b;"><table class="row-tbl"><tr>' +
+              '<td style="width:74%;">' +
+                '<div class="r-title"><span class="badge mono b-prev">' + esc(dpDate) + '</span>' + esc(dealerOf(dpRow) || "Dealer") + '</div>' +
+                '<div class="r-sub" style="color:#94a3b8;">' + esc(dpInfo.text) + (dpRow.dealerSaleDate ? (' &bull; Sale: ' + esc(dpRow.dealerSaleDate)) : '') + '</div>' +
+              '</td>' +
+              '<td style="width:26%;text-align:right;" class="mono">' +
+                '<div><span class="badge b-prev">' + esc(dpInfo.qty) + ' U</span></div>' +
+                '<div style="font-size:8.5px;color:#64748b;margin-top:1px;">' + esc(pick(dpRow.dispatchId, dpRow.id, "")) + '</div>' +
+              '</td>' +
+            '</tr></table></div>';
+          }
+        }
+      }
+      setHtmlSafe("panel-dispatch", html);
+
+      // FEED 2: ESP32 LIVE TEST BENCH
+      var tele = state.telemetry.slice(0, 4);
+      if (!tele.length) {
+        setHtmlSafe("panel-testing",
+          '<div class="radar-box">' +
+            '<div style="font-size:12px;font-weight:900;color:#34d399;letter-spacing:0.05em;">ESP32 TEST BENCH STANDBY</div>' +
+            '<div style="font-size:10px;color:#94a3b8;margin-top:4px;">Live Voltage, Current, Wattage &amp; Temp stream automatically during testing</div>' +
+            '<div class="mono" style="margin-top:8px;font-size:10px;color:#7dd3fc;">QC PASS RATE: <strong>' + qcPct + '%</strong> &nbsp;|&nbsp; TESTED: <strong>' + qcTotalAll + '</strong></div>' +
+          '</div>');
+      } else {
+        var thtml = '<table class="tele-tbl"><tr>';
+        for (i = 0; i < tele.length; i++) {
+          if (i === 2) thtml += '</tr><tr>';
+          var x = tele[i];
+          var v = pick(x.voltageV, x.voltage, "--");
+          var a = pick(x.currentA, x.current, "--");
+          var w = pick(x.wattageW, x.watt, "--");
+          var freq = pick(x.frequencyHz, x.frequency, "--");
+          var temp = pick(x.temperatureC, x.temperature, "--");
+          var warn = x.noiseWarning ? '<span class="badge" style="float:right;background:#dc2626;color:#fff;">NOISE</span>' : "";
+          thtml += '<td class="tele-card mono">' +
+            '<div style="font-weight:900;color:#34d399;">' + esc(pick(x.coolerSn, x.sn, x.id, "ESP32 Unit")) + warn + '</div>' +
+            '<table class="tele-metrics"><tr>' +
+              '<td class="tm-box"><div class="tm-lbl">V</div><div class="tm-val" style="color:#38bdf8;">' + esc(v) + '</div></td>' +
+              '<td class="tm-box"><div class="tm-lbl">A</div><div class="tm-val" style="color:#fbbf24;">' + esc(a) + '</div></td>' +
+              '<td class="tm-box"><div class="tm-lbl">W</div><div class="tm-val" style="color:#34d399;">' + esc(w) + '</div></td>' +
+            '</tr></table>' +
+            '<div style="margin-top:4px;font-size:9px;color:#94a3b8;">Freq: <strong style="color:#f8fafc;">' + esc(freq) + ' Hz</strong> | Temp: <strong style="color:#fb7185;">' + esc(temp) + '&deg;C</strong></div>' +
+          '</td>';
+        }
+        thtml += '</tr></table>';
+        setHtmlSafe("panel-testing", thtml);
+      }
+
+      // FEED 3: COOLER ASSEMBLY
+      var cAll = cS.t.concat(cS.p).slice(0, 4);
+      html = "";
+      if (!cAll.length) {
+        html = '<div class="muted">No assembly records yet.</div>';
+      } else {
+        for (i = 0; i < cAll.length; i++) {
+          var c = cAll[i];
+          var isTC = i < cS.t.length;
+          var cst = String(c.qcStatus || "PENDING").toUpperCase();
+          var stCls = cst === "PASS" ? "b-pass" : (cst === "FAIL" ? "b-fail" : "b-pend");
+          html += '<div class="row-card row-asm"><table class="row-tbl"><tr>' +
+            '<td style="width:80%;">' +
+              '<div class="r-title mono" style="color:#7dd3fc;"><span class="badge ' + (isTC ? "b-today" : "b-prev") + '">' + (isTC ? "TODAY" : "PREV") + '</span>' + esc(pick(c.sn, c.serviceCode, c.id, "")) + ' <span style="color:#e2e8f0;font-family:sans-serif;font-weight:700;">&mdash; ' + esc(c.model || "") + '</span></div>' +
+              '<div class="r-sub mono">M:' + esc(c.motorSn || "N/A") + ' &bull; P:' + esc(c.pumpSn || "N/A") + ' &bull; ' + esc(normalizeStaffName(pick(c.fitterName, c.fitter, "N/A"), true)) + '</div>' +
+            '</td>' +
+            '<td style="width:20%;text-align:right;"><span class="badge mono ' + stCls + '">' + esc(cst) + '</span></td>' +
+          '</tr></table></div>';
+        }
+      }
+      setHtmlSafe("panel-assembly", html);
+
+      // FEED 4: DEALER COMPLAINTS
+      var tAll = tS.t.concat(tS.p).slice(0, 4);
+      html = "";
+      if (!tAll.length) {
+        html = '<div class="muted">No service tickets found.</div>';
+      } else {
+        for (i = 0; i < tAll.length; i++) {
+          var t = tAll[i];
+          var isTT = i < tS.t.length;
+          var st = String(t.status || "OPEN").toUpperCase();
+          var closed = isClosedStatus(st);
+          var dlr = isDealerTicket(t) ? '<span class="badge mono b-dealer">DLR</span>' : "";
+          html += '<div class="row-card ' + (closed ? "row-ok" : "row-open") + '"><table class="row-tbl"><tr>' +
+            '<td style="width:74%;">' +
+              '<div class="r-title mono" style="color:#fda4af;"><span class="badge ' + (isTT ? "b-today" : "b-prev") + '">' + (isTT ? "TODAY" : "PREV") + '</span>' + dlr + esc(pick(t.ticketNo, t.id, "")) + ' <span style="color:#f8fafc;font-family:sans-serif;">&mdash; ' + esc(dealerOf(t) || t.customerName || "Customer") + '</span></div>' +
+              '<div class="r-sub">' + esc(complaintOf(t)) + ' &bull; ' + esc(pick(t.coolerSn, t.serialCode, "N/A")) + '</div>' +
+            '</td>' +
+            '<td style="width:26%;text-align:right;"><span class="badge mono ' + (closed ? "b-pass" : "b-fail") + '">' + esc(st) + '</span></td>' +
+          '</tr></table></div>';
+        }
+      }
+      setHtmlSafe("panel-tickets", html);
+
+      // SLIDE 2: ANALYTICS & LEADERBOARD
+      document.getElementById("panel-targets").innerHTML =
+        buildProgressBar("Today Cooler Assembly Target", cS.t.length, state.targets.assembly, "#38bdf8") +
+        buildProgressBar("Today QC Pass Target", qcToday, state.targets.qc, "#10b981") +
+        buildProgressBar("Today Dealers Dispatch Target (Units)", tUnits, state.targets.dispatch, "#f59e0b");
+
+      var tkToday = todayKey();
+      var dlrTotals = {};
+      function ensureDlr(name) {
+        var key = String(name || "").trim() || "Unknown Dealer";
+        if (!dlrTotals[key]) dlrTotals[key] = { tUnits: 0, pUnits: 0, tSold: 0, pSold: 0, trips: 0, units: 0 };
+        return dlrTotals[key];
+      }
+      // Include all known dealers so any dealer with 0 dispatch/sale today still shows 0 clearly
+      if (state.filter === "ALL") {
+        for (i = 0; i < state.tickets.length; i++) {
+          var tdName = dealerOf(state.tickets[i]);
+          if (tdName) ensureDlr(tdName);
+        }
+      }
+      for (i = 0; i < fDsp.length; i++) {
+        var dr = fDsp[i];
+        var dObj = ensureDlr(dealerOf(dr) || "Unknown Dealer");
+        var dQty = dispatchInfo(dr).qty;
+        var dKey = toDateKey(pick(dr.dispatchDate, dr.date, dr.createdAt, dr.updatedAtMs, dr.createdAtMs, dr.ts, ""));
+        dObj.trips++;
+        dObj.units += dQty;
+        if (dKey && dKey === tkToday) dObj.tUnits += dQty;
+        else dObj.pUnits += dQty;
+        var saleDk = toDateKey(dr.dealerSaleDate || "");
+        if (saleDk) {
+          if (saleDk === tkToday) dObj.tSold += dQty;
+          else dObj.pSold += dQty;
+        }
+      }
+      var dlrKeys = Object.keys(dlrTotals).sort(function(a, b) {
+        if (dlrTotals[b].tUnits !== dlrTotals[a].tUnits) return dlrTotals[b].tUnits - dlrTotals[a].tUnits;
+        if (dlrTotals[b].pUnits !== dlrTotals[a].pUnits) return dlrTotals[b].pUnits - dlrTotals[a].pUnits;
+        return a.localeCompare(b);
+      });
+      var bds = document.getElementById("badge-dlr-sum");
+      if (bds) bds.textContent = "T:" + tUnits + " U | P:" + pUnits + " U";
+
+      html = "";
+      if (!dlrKeys.length) {
+        html = '<div class="muted">No dealers found yet.</div>';
+      } else {
+        html = '<table class="col-tbl mono"><thead><tr>' +
+          '<th style="width:42%;">DEALER NAME</th>' +
+          '<th class="col-r" style="width:19%;">TODAY DSP</th>' +
+          '<th class="col-r" style="width:19%;">PREV DSP</th>' +
+          '<th class="col-r" style="width:20%;">SALE (T/P)</th>' +
+        '</tr></thead><tbody>';
+        for (i = 0; i < dlrKeys.length && i < 8; i++) {
+          var row = dlrTotals[dlrKeys[i]];
+          var tCell = row.tUnits > 0 ? ('<span class="badge b-today">' + row.tUnits + ' U</span>') : '<span class="zero-pill">0 U</span>';
+          var pCell = row.pUnits > 0 ? ('<span class="badge b-unit">' + row.pUnits + ' U</span>') : '<span class="zero-pill">0 U</span>';
+          var sCell = (row.tSold > 0 ? ('<span style="color:#34d399;font-weight:900;">' + row.tSold + '</span>') : '<span style="color:#64748b;">0</span>') +
+            ' / ' + (row.pSold > 0 ? ('<span style="color:#fbbf24;font-weight:800;">' + row.pSold + '</span>') : '<span style="color:#64748b;">0</span>');
+          html += '<tr>' +
+            '<td style="font-family:Arial,sans-serif;font-weight:800;">' + esc(dlrKeys[i]) + '</td>' +
+            '<td class="col-r">' + tCell + '</td>' +
+            '<td class="col-r">' + pCell + '</td>' +
+            '<td class="col-r">' + sCell + '</td>' +
+          '</tr>';
+        }
+        html += '</tbody></table>';
+      }
+      setHtmlSafe("panel-dealer-summary", html);
+
+      var fitterMap = {};
+      for (i = 0; i < fClr.length; i++) {
+        var fc = fClr[i];
+        var fname = normalizeStaffName(pick(fc.fitterName, fc.fitter, fc.assembledBy, fc.workerName, "Unassigned"), true);
+        if (!fitterMap[fname]) fitterMap[fname] = { today: 0, prev: 0, total: 0 };
+        fitterMap[fname].total++;
+        var fdk = toDateKey(pick(fc.date, fc.createdAt, fc.updatedAtMs, fc.createdAtMs, fc.ts, ""));
+        if (fdk && fdk === tkToday) fitterMap[fname].today++;
+        else fitterMap[fname].prev++;
+      }
+      var fitterKeys = Object.keys(fitterMap).sort(function(a, b) {
+        if (fitterMap[b].today !== fitterMap[a].today) return fitterMap[b].today - fitterMap[a].today;
+        return fitterMap[b].prev - fitterMap[a].prev;
+      });
+
+      var techMap = {};
+      for (i = 0; i < fTck.length; i++) {
+        var ft = fTck[i];
+        var tname = normalizeStaffName(pick(ft.technicianName, ft.assignedTo, ft.techName, "Unassigned"), false);
+        if (!techMap[tname]) techMap[tname] = { tOpen: 0, tDone: 0, pOpen: 0, pDone: 0 };
+        var tdk = toDateKey(pick(ft.createdAt, ft.updatedAtMs, ft.createdAtMs, ft.ts, ""));
+        var tClosed = isClosedStatus(ft.status);
+        if (tdk && tdk === tkToday) {
+          if (tClosed) techMap[tname].tDone++;
+          else techMap[tname].tOpen++;
+        } else {
+          if (tClosed) techMap[tname].pDone++;
+          else techMap[tname].pOpen++;
+        }
+      }
+      var techKeys = Object.keys(techMap).sort(function(a, b) {
+        var aT = techMap[a].tOpen + techMap[a].tDone;
+        var bT = techMap[b].tOpen + techMap[b].tDone;
+        if (bT !== aT) return bT - aT;
+        return (techMap[b].pOpen + techMap[b].pDone) - (techMap[a].pOpen + techMap[a].pDone);
+      });
+
+      var bw = document.getElementById("badge-workload");
+      if (bw) bw.textContent = fitterKeys.length + " FITTERS | " + techKeys.length + " TECHS";
+
+      var fitHtml = '<div class="mono" style="font-size:9px;font-weight:900;color:#38bdf8;margin-bottom:3px;letter-spacing:0.05em;">COOLER FITTERS</div>';
+      if (!fitterKeys.length) {
+        fitHtml += '<div class="muted">No fitter data yet.</div>';
+      } else {
+        fitHtml += '<table class="col-tbl mono"><thead><tr>' +
+          '<th style="width:52%;">FITTER</th>' +
+          '<th class="col-r" style="width:24%;">TODAY</th>' +
+          '<th class="col-r" style="width:24%;">PREV</th>' +
+        '</tr></thead><tbody>';
+        for (i = 0; i < fitterKeys.length && i < 6; i++) {
+          var fr = fitterMap[fitterKeys[i]];
+          var ftPill = fr.today > 0 ? ('<span class="badge b-today">' + fr.today + '</span>') : '<span class="zero-pill">0</span>';
+          var fpPill = fr.prev > 0 ? ('<span class="badge b-prev">' + fr.prev + '</span>') : '<span class="zero-pill">0</span>';
+          fitHtml += '<tr>' +
+            '<td style="font-family:Arial,sans-serif;font-weight:800;">' + esc(fitterKeys[i]) + '</td>' +
+            '<td class="col-r">' + ftPill + '</td>' +
+            '<td class="col-r">' + fpPill + '</td>' +
+          '</tr>';
+        }
+        fitHtml += '</tbody></table>';
+      }
+
+      var techHtml = '<div class="mono" style="font-size:9px;font-weight:900;color:#a5b4fc;margin-bottom:3px;letter-spacing:0.05em;">SERVICE TECHS (O/D)</div>';
+      if (!techKeys.length) {
+        techHtml += '<div class="muted">No tech data yet.</div>';
+      } else {
+        techHtml += '<table class="col-tbl mono"><thead><tr>' +
+          '<th style="width:44%;">TECH</th>' +
+          '<th class="col-r" style="width:28%;">TODAY</th>' +
+          '<th class="col-r" style="width:28%;">PREV</th>' +
+        '</tr></thead><tbody>';
+        for (i = 0; i < techKeys.length && i < 6; i++) {
+          var tr = techMap[techKeys[i]];
+          var ttTot = tr.tOpen + tr.tDone;
+          var tpTot = tr.pOpen + tr.pDone;
+          var ttCell = ttTot > 0 ? ('<span class="badge b-today">' + tr.tOpen + '/' + tr.tDone + '</span>') : '<span class="zero-pill">0/0</span>';
+          var tpCell = tpTot > 0 ? ('<span class="badge b-prev">' + tr.pOpen + '/' + tr.pDone + '</span>') : '<span class="zero-pill">0/0</span>';
+          techHtml += '<tr>' +
+            '<td style="font-family:Arial,sans-serif;font-weight:800;">' + esc(techKeys[i]) + '</td>' +
+            '<td class="col-r">' + ttCell + '</td>' +
+            '<td class="col-r">' + tpCell + '</td>' +
+          '</tr>';
+        }
+        techHtml += '</tbody></table>';
+      }
+
+      html = '<table style="width:100%;border-collapse:separate;border-spacing:6px 0;margin:0 -6px;table-layout:fixed;"><tr>' +
+        '<td style="width:50%;vertical-align:top;padding:0;">' + fitHtml + '</td>' +
+        '<td style="width:50%;vertical-align:top;padding:0;">' + techHtml + '</td>' +
+      '</tr></table>';
+      setHtmlSafe("panel-tech-workload", html);
+
+      if (allUnbound.length) {
+        html = '<table class="col-tbl mono"><thead><tr>' +
+          '<th style="width:16%;">TYPE</th>' +
+          '<th style="width:46%;">UNBOUND PRODUCT</th>' +
+          '<th class="col-r" style="width:38%;">SERIAL / CODE</th>' +
+        '</tr></thead><tbody>';
+        for (i = 0; i < allUnbound.length && i < 7; i++) {
+          var ub = allUnbound[i];
+          var catCls = ub.cat === "MOTOR" ? "b-today" : (ub.cat === "PUMP" ? "b-pass" : "b-unit");
+          html += '<tr>' +
+            '<td><span class="badge ' + catCls + '">' + esc(ub.cat) + '</span></td>' +
+            '<td style="font-family:Arial,sans-serif;font-weight:800;">' + esc(ub.name) + ' <span style="color:#94a3b8;font-weight:600;font-size:9px;">(' + esc(ub.sub) + ')</span></td>' +
+            '<td class="col-r" style="color:#7dd3fc;font-weight:700;">' + esc(ub.code) + '</td>' +
+          '</tr>';
+        }
+        html += '</tbody></table>';
+        setHtmlSafe("panel-lowstock", html);
+      } else {
+        setHtmlSafe("panel-lowstock", '<div class="radar-box" style="border-color:#f43f5e;"><div style="font-size:12px;font-weight:900;color:#fb7185;">0 UNBOUND STOCK AVAILABLE</div><div style="font-size:10px;color:#94a3b8;margin-top:3px;">No free motors, pumps, or spare parts in stock right now.</div></div>');
+      }
+
+      // SMART TICKER SUMMARY
+      var faultMap = {};
+      var topFault = "";
+      var topFaultCnt = 0;
+      for (i = 0; i < fTck.length; i++) {
+        var fKey = complaintOf(fTck[i]);
+        if (fKey && fKey !== "Service Request") {
+          faultMap[fKey] = (faultMap[fKey] || 0) + 1;
+          if (faultMap[fKey] > topFaultCnt) { topFaultCnt = faultMap[fKey]; topFault = fKey; }
+        }
+      }
+      var topDlrStr = dlrKeys.length ? (" | TOP DEALER: " + dlrKeys[0] + " (" + dlrTotals[dlrKeys[0]].units + "U)") : "";
+      var faultStr = topFault ? (" | TOP ISSUE: " + topFault + " (" + topFaultCnt + ")") : "";
+      document.getElementById("ftr-summary").textContent =
+        "HEALTH " + healthScore + "% | QC " + qcPct + "%" + topDlrStr + faultStr;
+    }
+
+    var unsubs = [];
+    var loadedCols = {};
+    var colErrors = {};
+    var renderTimer = null;
+
+    function scheduleRender() {
+      if (renderTimer) clearTimeout(renderTimer);
+      renderTimer = setTimeout(function() {
+        renderTimer = null;
+        renderAll();
+      }, 220);
+    }
+
+    function updateSyncBanner(changedLabel) {
+      var errKeys = Object.keys(colErrors);
+      var stEl = document.getElementById("sync-status");
+      var nowStr = new Date().toLocaleTimeString("en-IN", { hour12: true });
+      document.getElementById("last-updated").textContent = "Last Change: " + nowStr;
+      if (errKeys.length) {
+        stEl.textContent = "Warn: " + errKeys.map(function(k) { return k + ":" + colErrors[k]; }).join(", ");
+        stEl.style.color = "#fde68a";
+      } else {
+        stEl.textContent = changedLabel ? ("Synced (" + changedLabel + ") - Zero-Blink Idle") : "Mission Control Live (Change-Only)";
+        stEl.style.color = "#6ee7b7";
+      }
+    }
+
+    function detachAllListeners() {
+      for (var i = 0; i < unsubs.length; i++) {
+        try { unsubs[i](); } catch (e) {}
+      }
+      unsubs = [];
+    }
+
+    function dedupeTickets(rawList) {
+      var map = {};
+      for (var i = 0; i < rawList.length; i++) {
+        var row = rawList[i];
+        var key = String(pick(row.ticketNo, row.id, "")).trim().toUpperCase();
+        if (!key) continue;
+        if (!map[key]) {
+          map[key] = row;
+        } else {
+          var prev = map[key];
+          var prevMatch = String(prev.id || "").trim().toUpperCase() === key;
+          var curMatch = String(row.id || "").trim().toUpperCase() === key;
+          if (curMatch && !prevMatch) map[key] = row;
+          else if (getSortMs(row) > getSortMs(prev)) map[key] = row;
+        }
+      }
+      var keys = Object.keys(map);
+      var out = [];
+      for (var j = 0; j < keys.length; j++) out.push(map[keys[j]]);
+      out.sort(function(a, b) { return getSortMs(b) - getSortMs(a); });
+      return out;
+    }
+
+    function attachChangeOnlyListener(col, targetKey, isTickets) {
+      try {
+        var unsub = db.collection(col).onSnapshot(function(snap) {
+          var alreadyLoaded = Boolean(loadedCols[col]);
+          var changes = (typeof snap.docChanges === "function") ? snap.docChanges() : [];
+          if (alreadyLoaded && changes.length === 0) return;
+
+          delete colErrors[col];
+          loadedCols[col] = true;
+
+          var out = [];
+          for (var i = 0; i < snap.docs.length; i++) {
+            out.push(mergeObj({ id: snap.docs[i].id }, snap.docs[i].data()));
+          }
+
+          if (isTickets) {
+            var tList = dedupeTickets(out);
+            if (!firstTicketSyncDone) {
+              for (var k = 0; k < tList.length; k++) {
+                var initKey = String(pick(tList[k].ticketNo, tList[k].id)).trim().toUpperCase();
+                var initClosed = isClosedStatus(tList[k].status);
+                seenTicketStates[initKey] = initClosed ? "CLOSED" : "OPEN";
+                if (initClosed) notifiedFixedTickets[initKey] = true;
+              }
+              firstTicketSyncDone = true;
+            } else {
+              for (var m = 0; m < tList.length; m++) {
+                var tk = String(pick(tList[m].ticketNo, tList[m].id)).trim().toUpperCase();
+                var curState = isClosedStatus(tList[m].status) ? "CLOSED" : "OPEN";
+                var prevState = seenTicketStates[tk];
+                if (!prevState) {
+                  seenTicketStates[tk] = curState;
+                  if (curState === "OPEN") {
+                    triggerComplaintFlash(tList[m]);
+                  } else if (!notifiedFixedTickets[tk]) {
+                    notifiedFixedTickets[tk] = true;
+                    triggerComplaintFixed(tList[m]);
+                  }
+                } else if (prevState === "OPEN" && curState === "CLOSED") {
+                  seenTicketStates[tk] = "CLOSED";
+                  if (!notifiedFixedTickets[tk]) {
+                    notifiedFixedTickets[tk] = true;
+                    triggerComplaintFixed(tList[m]);
+                  }
+                } else {
+                  seenTicketStates[tk] = curState;
+                  if (curState === "OPEN") delete notifiedFixedTickets[tk];
+                }
+              }
+            }
+            state.tickets = tList;
+          } else {
+            out.sort(function(a, b) { return getSortMs(b) - getSortMs(a); });
+            if (targetKey === "dispatches") {
+              if (!firstDispatchSyncDone) {
+                for (var di = 0; di < out.length; di++) {
+                  var dk = String(pick(out[di].dispatchId, out[di].id, "")).trim().toUpperCase();
+                  if (dk) seenDispatchSaleDates[dk] = String(out[di].dealerSaleDate || "").trim();
+                }
+                firstDispatchSyncDone = true;
+              } else {
+                for (var dj = 0; dj < out.length; dj++) {
+                  var dk2 = String(pick(out[dj].dispatchId, out[dj].id, "")).trim().toUpperCase();
+                  var sd = String(out[dj].dealerSaleDate || "").trim();
+                  if (dk2) {
+                    var prevSd = seenDispatchSaleDates[dk2] || "";
+                    if (sd && sd !== prevSd) {
+                      seenDispatchSaleDates[dk2] = sd;
+                      triggerDealerSaleDate(out[dj], false);
+                    } else if (seenDispatchSaleDates[dk2] === undefined) {
+                      seenDispatchSaleDates[dk2] = sd;
+                    }
+                  }
+                }
+              }
+            } else if (targetKey === "coolers") {
+              if (!firstCoolerSyncDone) {
+                for (var ci = 0; ci < out.length; ci++) {
+                  var ck = String(pick(out[ci].sn, out[ci].id, "")).trim().toUpperCase();
+                  if (ck) seenCoolerSaleDates[ck] = String(out[ci].dealerSaleDate || "").trim();
+                }
+                firstCoolerSyncDone = true;
+              } else {
+                for (var cj = 0; cj < out.length; cj++) {
+                  var ck2 = String(pick(out[cj].sn, out[cj].id, "")).trim().toUpperCase();
+                  var csd = String(out[cj].dealerSaleDate || "").trim();
+                  if (ck2) {
+                    var prevCsd = seenCoolerSaleDates[ck2] || "";
+                    if (csd && csd !== prevCsd) {
+                      seenCoolerSaleDates[ck2] = csd;
+                      triggerDealerSaleDate(out[cj], true);
+                    } else if (seenCoolerSaleDates[ck2] === undefined) {
+                      seenCoolerSaleDates[ck2] = csd;
+                    }
+                  }
+                }
+              }
+            }
+            state[targetKey] = out;
+          }
+
+          updateSyncBanner(alreadyLoaded ? targetKey : "");
+          scheduleRender();
+        }, function(err) {
+          colErrors[col] = (err && err.code) ? err.code : "err";
+          updateSyncBanner("");
+        });
+        unsubs.push(unsub);
+      } catch (e) {
+        colErrors[col] = "init";
+        updateSyncBanner("");
+      }
+    }
+
+    var pageBootMs = Date.now();
+    var lastRemoteAnnounceId = "";
+    var lastRemotePlayAdTs = 0;
+
+    function applyVisibility() {
+      var v = state.visibility || {};
+      var showLeft = v.leftTower !== false;
+      var showPipe = v.pipeline !== false;
+      var showDsp = v.dispatch !== false;
+      var showTst = v.testing !== false;
+      var showAsm = v.assembly !== false;
+      var showTck = v.tickets !== false;
+      var showFtr = v.footer !== false;
+
+      var lt = document.getElementById("wrap-left-tower");
+      var rs = document.getElementById("wrap-right-stage");
+      if (lt) lt.style.display = showLeft ? "" : "none";
+      if (rs) rs.style.width = showLeft ? "72%" : "100%";
+
+      var pp = document.getElementById("wrap-pipeline");
+      if (pp) pp.style.display = showPipe ? "" : "none";
+
+      var fd = document.getElementById("wrap-feed-dispatch");
+      var ft = document.getElementById("wrap-feed-testing");
+      var fa = document.getElementById("wrap-feed-assembly");
+      var fk = document.getElementById("wrap-feed-tickets");
+      var r1 = document.getElementById("wrap-feed-row1");
+      var r2 = document.getElementById("wrap-feed-row2");
+
+      if (fd) { fd.style.display = showDsp ? "" : "none"; fd.style.width = (showDsp && !showTst) ? "100%" : "50%"; }
+      if (ft) { ft.style.display = showTst ? "" : "none"; ft.style.width = (showTst && !showDsp) ? "100%" : "50%"; }
+      if (r1) r1.style.display = (showDsp || showTst) ? "" : "none";
+
+      if (fa) { fa.style.display = showAsm ? "" : "none"; fa.style.width = (showAsm && !showTck) ? "100%" : "50%"; }
+      if (fk) { fk.style.display = showTck ? "" : "none"; fk.style.width = (showTck && !showAsm) ? "100%" : "50%"; }
+      if (r2) r2.style.display = (showAsm || showTck) ? "" : "none";
+
+      var fr = document.getElementById("wrap-footer-row");
+      if (fr) fr.style.display = showFtr ? "" : "none";
+    }
+
+    function rebuildEffectiveAdUrls(shouldRefresh) {
+      var list = [];
+      var seen = {};
+      var i, u;
+      if (state.remoteAds && state.remoteAds.length) {
+        for (i = 0; i < state.remoteAds.length; i++) {
+          var ad = state.remoteAds[i];
+          if (ad && ad.enabled !== false) {
+            u = String(pick(ad.url, ad.dataUri, "")).trim();
+            if (u && !seen[u]) { seen[u] = true; list.push(u); }
+          }
+        }
+      }
+      if (Array.isArray(state.remoteManualUrls)) {
+        for (i = 0; i < state.remoteManualUrls.length; i++) {
+          u = String(state.remoteManualUrls[i] || "").trim();
+          if (u && !seen[u]) { seen[u] = true; list.push(u); }
+        }
+      }
+      if (list.length > 0 || state.remoteManualUrls !== null) {
+        state.ads.urls = list;
+        if (state.ads.currentIndex >= list.length) state.ads.currentIndex = 0;
+        if (shouldRefresh && state.activeSlide === 3) {
+          renderAdSlide();
+          if (state.autoSlide) scheduleNextAutoSlide();
+        }
+      }
+    }
+
+    function attachMobileRemoteListeners() {
+      try {
+        var unsubCtrl = db.collection("tvControl").doc("main").onSnapshot(function(doc) {
+          if (!doc || !doc.exists) return;
+          var d = doc.data() || {};
+
+          if (d.cmdReloadTs && Number(d.cmdReloadTs) > pageBootMs + 2000) {
+            try { location.reload(); } catch (e) {}
+            return;
+          }
+
+          if (d.visibility && typeof d.visibility === "object") {
+            state.visibility = mergeObj(state.visibility, d.visibility);
+            applyVisibility();
+          }
+
+          if (d.targets && typeof d.targets === "object") {
+            state.targets = {
+              assembly: Math.max(1, Number(d.targets.assembly || state.targets.assembly || 30)),
+              qc: Math.max(1, Number(d.targets.qc || state.targets.qc || 25)),
+              dispatch: Math.max(1, Number(d.targets.dispatch || state.targets.dispatch || 20))
+            };
+          }
+
+          if (d.timings && typeof d.timings === "object") {
+            state.timings = {
+              ops: Math.max(5, Number(d.timings.ops || 30)),
+              tgt: Math.max(5, Number(d.timings.tgt || 15)),
+              ad: Math.max(5, Number(d.timings.ad || 12))
+            };
+          }
+
+          if (d.lightMode !== undefined && Boolean(d.lightMode) !== state.lightMode) {
+            state.lightMode = Boolean(d.lightMode);
+            applyTheme();
+          }
+
+          if ((d.lang === "EN" || d.lang === "HI" || d.lang === "TE") && d.lang !== state.lang) {
+            state.lang = d.lang;
+            applyLang();
+          }
+
+          if (d.soundEnabled !== undefined) {
+            state.soundEnabled = Boolean(d.soundEnabled);
+            var sb = document.getElementById("btn-sound");
+            if (sb) {
+              sb.textContent = state.soundEnabled ? "Voice" : "Mute";
+              sb.className = state.soundEnabled ? "ctl-btn green" : "ctl-btn";
+            }
+          }
+
+          if (d.ads && typeof d.ads === "object") {
+            if (d.ads.title !== undefined) state.ads.title = String(d.ads.title || "");
+            if (d.ads.sub !== undefined) state.ads.sub = String(d.ads.sub || "");
+            if (d.ads.includeInAuto !== undefined) state.ads.includeInAuto = Boolean(d.ads.includeInAuto);
+            if (d.ads.fillScreen !== undefined) state.ads.fillScreen = Boolean(d.ads.fillScreen);
+            if (d.ads.muteVideo !== undefined) state.ads.muteVideo = Boolean(d.ads.muteVideo);
+            if (d.ads.playFullVideo !== undefined) state.ads.playFullVideo = Boolean(d.ads.playFullVideo);
+            if (Array.isArray(d.ads.manualUrls)) state.remoteManualUrls = d.ads.manualUrls;
+            rebuildEffectiveAdUrls(false);
+          }
+
+          if (d.playAdNow && d.playAdNow.ts && Number(d.playAdNow.ts) > lastRemotePlayAdTs && Number(d.playAdNow.ts) > pageBootMs - 5000) {
+            lastRemotePlayAdTs = Number(d.playAdNow.ts);
+            var targetUrl = String(d.playAdNow.url || "").trim();
+            if (targetUrl) {
+              var idxFound = state.ads.urls.indexOf(targetUrl);
+              if (idxFound !== -1) state.ads.currentIndex = idxFound;
+              else {
+                state.ads.urls.unshift(targetUrl);
+                state.ads.currentIndex = 0;
+              }
+            }
+            setSlide(3);
+          } else if (d.activeSlide === 1 || d.activeSlide === 2 || d.activeSlide === 3) {
+            if (d.activeSlide !== state.activeSlide) {
+              setSlide(d.activeSlide);
+            } else if (state.activeSlide === 3) {
+              renderAdSlide();
+            }
+          }
+
+          if (d.autoSlide !== undefined && Boolean(d.autoSlide) !== state.autoSlide) {
+            state.autoSlide = Boolean(d.autoSlide);
+            var ab = document.getElementById("btn-autoslide");
+            if (ab) {
+              ab.textContent = state.autoSlide ? "Auto:SMART" : "Auto:OFF";
+              ab.className = state.autoSlide ? "ctl-btn sky" : "ctl-btn";
+            }
+            if (state.autoSlide) scheduleNextAutoSlide();
+            else if (autoSlideTimer) { clearTimeout(autoSlideTimer); autoSlideTimer = null; }
+          }
+
+          if (d.announcement && d.announcement.id && d.announcement.id !== lastRemoteAnnounceId) {
+            lastRemoteAnnounceId = d.announcement.id;
+            var annTs = Number(d.announcement.ts || 0);
+            if (!annTs || annTs > pageBootMs - 15000) {
+              var aTitle = String(d.announcement.title || "NOTICE FROM MANAGEMENT").trim();
+              var aMsg = String(d.announcement.message || "").trim();
+              if (aMsg) {
+                enqueueEventAlert({
+                  type: "announce",
+                  force: true,
+                  secs: 15,
+                  chimeMode: "sale",
+                  badge: "MOBILE ANNOUNCEMENT",
+                  badgeCls: "cmp-src-tag mono",
+                  hdrPrefix: "LIVE TV NOTICE",
+                  refNo: "ADMIN",
+                  lbl1: "01 // TITLE",
+                  val1: aTitle,
+                  sub1: "Sent via Mobile Remote",
+                  lbl2: "02 // TARGET",
+                  val2: "Sri Devi Enterprises",
+                  sub2: "Factory & Showroom Floor",
+                  lbl3: "03 // PRIORITY",
+                  val3: "HIGH",
+                  sub3: "Live Broadcast",
+                  lbl4: "04 // TIME",
+                  val4: new Date().toLocaleTimeString("en-IN", { hour12: true }),
+                  sub4: todayKey(),
+                  lbl5: "ANNOUNCEMENT MESSAGE",
+                  val5: aMsg,
+                  spoken: d.announcement.speak === false ? "" : (aTitle + ". " + aMsg)
+                });
+              }
+            }
+          }
+
+          updateSyncBanner("Mobile Remote");
+          scheduleRender();
+        }, function() {});
+        unsubs.push(unsubCtrl);
+      } catch (e) {}
+
+      try {
+        var unsubAds = db.collection("tvAds").onSnapshot(function(snap) {
+          var rows = [];
+          for (var i = 0; i < snap.docs.length; i++) {
+            rows.push(mergeObj({ id: snap.docs[i].id }, snap.docs[i].data()));
+          }
+          rows.sort(function(a, b) {
+            var oa = Number(pick(a.order, 999));
+            var ob = Number(pick(b.order, 999));
+            if (oa !== ob) return oa - ob;
+            return Number(pick(b.createdAtMs, 0)) - Number(pick(a.createdAtMs, 0));
+          });
+          state.remoteAds = rows;
+          rebuildEffectiveAdUrls(true);
+        }, function() {});
+        unsubs.push(unsubAds);
+      } catch (e) {}
+    }
+
+    function startLiveChangeListeners() {
+      if (!appInitOk || !db) return;
+      detachAllListeners();
+      loadedCols = {};
+      document.getElementById("sync-status").textContent = "Connecting Mission Control...";
+      attachChangeOnlyListener("dispatches", "dispatches", false);
+      attachChangeOnlyListener("coolers", "coolers", false);
+      attachChangeOnlyListener("serviceTickets", "tickets", true);
+      attachChangeOnlyListener("replacementInventory", "inventory", false);
+      attachChangeOnlyListener("motors", "motors", false);
+      attachChangeOnlyListener("outsourcedMotors", "outsourcedMotors", false);
+      attachChangeOnlyListener("pumps", "pumps", false);
+      attachChangeOnlyListener("testPanelTelemetry", "telemetry", false);
+      attachMobileRemoteListeners();
+    }
+
+    var lastClockText = "";
+    var lastDateText = "";
+    function updateClock() {
+      var now = new Date();
+      var hh = now.getHours();
+      var ampm = hh >= 12 ? "PM" : "AM";
+      var h12 = hh % 12;
+      if (h12 === 0) h12 = 12;
+      var tStr = pad2(h12) + ":" + pad2(now.getMinutes()) + " " + ampm;
+      var dStr = now.toLocaleDateString("en-IN", { weekday: "short", day: "2-digit", month: "short" });
+      if (tStr !== lastClockText) {
+        lastClockText = tStr;
+        document.getElementById("live-clock").textContent = tStr;
+      }
+      if (dStr !== lastDateText) {
+        var prevDate = lastDateText;
+        lastDateText = dStr;
+        document.getElementById("live-date").textContent = dStr;
+        if (prevDate) renderAll();
+      }
+    }
+    updateClock();
+    setInterval(updateClock, 15000);
+
+    function isFullScreen() {
+      return Boolean(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
+    }
+
+    function updateFullScreenBtn() {
+      var btn = document.getElementById("btn-fullscreen");
+      if (btn) btn.textContent = isFullScreen() ? "Exit" : "FS";
+    }
+
+    function toggleFullScreen() {
+      try {
+        if (!isFullScreen()) {
+          var el = document.documentElement;
+          if (el.requestFullscreen) el.requestFullscreen();
+          else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+          else if (el.mozRequestFullScreen) el.mozRequestFullScreen();
+          else if (el.msRequestFullscreen) el.msRequestFullscreen();
+        } else {
+          if (document.exitFullscreen) document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          else if (document.mozCancelFullScreen) document.mozCancelFullScreen();
+          else if (document.msExitFullscreen) document.msExitFullscreen();
+        }
+      } catch (e) {}
+    }
+
+    function syncAdViewportSize() {
+      if (state.activeSlide !== 3) return;
+      var vw = window.innerWidth || document.documentElement.clientWidth || 1280;
+      var vh = window.innerHeight || document.documentElement.clientHeight || 720;
+      var s3 = document.getElementById("slide-3");
+      var ac = document.getElementById("ad-content");
+      var ifr = document.getElementById("ad-iframe");
+      var vid = document.getElementById("ad-video");
+      var img = document.getElementById("ad-img");
+      if (s3) { s3.style.width = vw + "px"; s3.style.height = vh + "px"; }
+      if (ac) { ac.style.width = vw + "px"; ac.style.height = vh + "px"; }
+      if (ifr) {
+        ifr.setAttribute("width", String(vw));
+        ifr.setAttribute("height", String(vh));
+        ifr.style.width = vw + "px";
+        ifr.style.height = vh + "px";
+      }
+      if (vid) {
+        vid.setAttribute("width", String(vw));
+        vid.setAttribute("height", String(vh));
+        vid.style.width = vw + "px";
+        vid.style.height = vh + "px";
+      }
+      if (img) {
+        img.style.width = vw + "px";
+        img.style.height = vh + "px";
+      }
+    }
+
+    function saveSmartUi() {
+      try {
+        localStorage.setItem("ccp_tv_mc_ui", JSON.stringify({
+          lightMode: state.lightMode,
+          lang: state.lang,
+          timings: state.timings
+        }));
+      } catch (e) {}
+    }
+
+    function applyTheme() {
+      document.body.className = state.lightMode ? "light-mode" : "";
+      var tb = document.getElementById("btn-theme");
+      if (tb) tb.textContent = state.lightMode ? "Day" : "HUD";
+    }
+
+    var I18N = {
+      EN: {
+        btn: "EN",
+        g: "DAILY MISSION PROGRESS",
+        k1: "Dispatch Today", k2: "Assembly Today", k3: "QC Passed", k4: "Complaints", k5: "UNBOUND STOCK", k6: "Free Stock",
+        p1: "DEALER DISPATCHES &mdash; GOING OUT", p2: "ESP32 LIVE TEST BENCH", p3: "COOLER ASSEMBLY LINE", p4: "DEALER COMPLAINTS RADAR",
+        p5: "DAILY TARGETS VS ACTUAL", p6: "FITTER &amp; TECH WORKLOAD BALANCE", p7: "UNBOUND FREE STOCK (MOTORS / PUMPS / SPARES)", p8: "DEALER DISPATCH &amp; SALES (TODAY / PREV)"
+      },
+      HI: {
+        btn: "&#2361;&#2367;&#2306;",
+        g: "&#2310;&#2332; &#2325;&#2366; &#2335;&#2366;&#2352;&#2381;&#2327;&#2375;&#2335; &#2360;&#2381;&#2325;&#2379;&#2352;",
+        k1: "&#2310;&#2332; &#2337;&#2367;&#2360;&#2381;&#2346;&#2376;&#2330;", k2: "&#2310;&#2332; &#2309;&#2360;&#2375;&#2306;&#2348;&#2354;&#2368;", k3: "QC &#2346;&#2366;&#2360;", k4: "&#2358;&#2367;&#2325;&#2366;&#2351;&#2340;&#2375;&#2306;", k5: "&#2346;&#2366;&#2352;&#2381;&#2335;&#2381;&#2360; &#2360;&#2381;&#2335;&#2377;&#2325;", k6: "&#2325;&#2350; &#2360;&#2381;&#2335;&#2377;&#2325;",
+        p1: "&#2337;&#2368;&#2354;&#2352; &#2337;&#2367;&#2360;&#2381;&#2346;&#2376;&#2330; &mdash; &#2350;&#2366;&#2354; &#2352;&#2357;&#2366;&#2344;&#2366;", p2: "ESP32 &#2354;&#2366;&#2311;&#2357; &#2335;&#2375;&#2360;&#2381;&#2335; &#2348;&#2375;&#2306;&#2330;", p3: "&#2325;&#2370;&#2354;&#2352; &#2309;&#2360;&#2375;&#2306;&#2348;&#2354;&#2368; &#2354;&#2366;&#2311;&#2344;", p4: "&#2337;&#2368;&#2354;&#2352; &#2358;&#2367;&#2325;&#2366;&#2351;&#2340;&#2375;&#2306; &#2352;&#2366;&#2337;&#2366;&#2352;",
+        p5: "&#2310;&#2332; &#2325;&#2366; &#2335;&#2366;&#2352;&#2381;&#2327;&#2375;&#2335; &#2348;&#2344;&#2366;&#2350; &#2325;&#2366;&#2350;", p6: "&#2335;&#2375;&#2325;&#2381;&#2344;&#2368;&#2358;&#2367;&#2351;&#2344; &#2357;&#2352;&#2381;&#2325;&#2354;&#2379;&#2337;", p7: "&#2325;&#2350; &#2360;&#2381;&#2335;&#2377;&#2325; &#2360;&#2381;&#2346;&#2375;&#2351;&#2352; &#2346;&#2366;&#2352;&#2381;&#2335;&#2381;&#2360;", p8: "&#2335;&#2377;&#2346; &#2337;&#2368;&#2354;&#2352;&#2381;&#2360; &#2354;&#2368;&#2337;&#2352;&#2348;&#2379;&#2352;&#2381;&#2337;"
+      },
+      TE: {
+        btn: "&#3108;&#3142;",
+        g: "&#3112;&#3143;&#3103;&#3135; &#3122;&#3093;&#3149;&#3127;&#3149;&#3119;&#3106; &#3114;&#3149;&#3120;&#3095;&#3108;&#3135;",
+        k1: "&#3112;&#3143;&#3105;&#3137; &#3105;&#3135;&#3128;&#3149;&#3114;&#3134;&#3098;&#3149;", k2: "&#3112;&#3143;&#3105;&#3137; &#3077;&#3128;&#3142;&#3074;&#3116;&#3149;&#3122;&#3136;", k3: "QC &#3114;&#3134;&#3128;&#3149;", k4: "&#3115;&#3135;&#3120;&#3149;&#3119;&#3134;&#3110;&#3137;&#3122;&#3137;", k5: "&#3128;&#3149;&#3103;&#3134;&#3093;&#3149;", k6: "&#3108;&#3093;&#3149;&#3093;&#3137;&#3125; &#3128;&#3149;&#3103;&#3134;&#3093;&#3149;",
+        p1: "&#3105;&#3136;&#3122;&#3120;&#3149; &#3105;&#3135;&#3128;&#3149;&#3114;&#3134;&#3098;&#3149; &mdash; &#3125;&#3142;&#3123;&#3149;&#3123;&#3143;&#3125;&#3135;", p2: "ESP32 &#3122;&#3144;&#3125;&#3149; &#3103;&#3142;&#3128;&#3149;&#3103;&#3149; &#3116;&#3142;&#3074;&#3098;&#3149;", p3: "&#3093;&#3138;&#3122;&#3120;&#3149; &#3077;&#3128;&#3142;&#3074;&#3116;&#3149;&#3122;&#3136; &#3122;&#3144;&#3112;&#3149;", p4: "&#3105;&#3136;&#3122;&#3120;&#3149; &#3115;&#3135;&#3120;&#3149;&#3119;&#3134;&#3110;&#3137;&#3122;&#3137;",
+        p5: "&#3120;&#3147;&#3099;&#3137;&#3125;&#3134;&#3120;&#3136; &#3122;&#3093;&#3149;&#3127;&#3149;&#3119;&#3134;&#3122;&#3137;", p6: "&#3103;&#3142;&#3093;&#3149;&#3112;&#3136;&#3127;&#3135;&#3119;&#3112;&#3149; &#3114;&#3112;&#3135;", p7: "&#3108;&#3093;&#3149;&#3093;&#3137;&#3125; &#3128;&#3149;&#3114;&#3143;&#3120;&#3149; &#3114;&#3134;&#3120;&#3149;&#3103;&#3149;&#3128;&#3149;", p8: "&#3103;&#3134;&#3114;&#3149; &#3105;&#3136;&#3122;&#3120;&#3149;&#3122;&#3137; &#3122;&#3136;&#3105;&#3120;&#3149;&#3116;&#3147;&#3120;&#3149;&#3105;&#3149;"
+      }
+    };
+
+    function applyLang() {
+      var d = I18N[state.lang] || I18N.EN;
+      var lb = document.getElementById("btn-lang");
+      if (lb) lb.innerHTML = d.btn;
+      var ge = document.getElementById("lbl-gauge");
+      if (ge) ge.innerHTML = d.g;
+      var i;
+      for (i = 1; i <= 6; i++) {
+        var ke = document.getElementById("lbl-kpi-" + i);
+        if (ke) ke.innerHTML = d["k" + i];
+      }
+      for (i = 1; i <= 8; i++) {
+        var pe = document.getElementById("lbl-p-" + i);
+        if (pe) pe.innerHTML = d["p" + i];
+      }
+    }
+
+    document.getElementById("btn-fullscreen").addEventListener("click", toggleFullScreen);
+    document.addEventListener("fullscreenchange", function() { updateFullScreenBtn(); syncAdViewportSize(); });
+    document.addEventListener("webkitfullscreenchange", function() { updateFullScreenBtn(); syncAdViewportSize(); });
+    window.addEventListener("resize", syncAdViewportSize);
+
+    document.getElementById("btn-theme").addEventListener("click", function() {
+      state.lightMode = !state.lightMode;
+      applyTheme();
+      saveSmartUi();
+    });
+
+    document.getElementById("btn-lang").addEventListener("click", function() {
+      state.lang = state.lang === "EN" ? "HI" : (state.lang === "HI" ? "TE" : "EN");
+      applyLang();
+      saveSmartUi();
+    });
+
+    var voiceTestedOnce = false;
+    function runVoiceTest() {
+      unlockTvAudio();
+      state.soundEnabled = true;
+      voiceTestedOnce = true;
+      var sb = document.getElementById("btn-sound");
+      if (sb) { sb.textContent = "Voice"; sb.className = "ctl-btn green"; }
+      playChime(false);
+      setTimeout(function() {
+        speakAlert("Voice alarm is active on Sri Devi Enterprises TV monitor.", true);
+      }, 650);
+    }
+
+    document.getElementById("btn-unlock-audio").addEventListener("click", runVoiceTest);
+
+    document.getElementById("btn-sound").addEventListener("click", function() {
+      unlockTvAudio();
+      if (state.soundEnabled && !voiceTestedOnce) {
+        runVoiceTest();
+        return;
+      }
+      state.soundEnabled = !state.soundEnabled;
+      voiceTestedOnce = state.soundEnabled;
+      var sb = document.getElementById("btn-sound");
+      sb.textContent = state.soundEnabled ? "Voice" : "Mute";
+      sb.className = state.soundEnabled ? "ctl-btn green" : "ctl-btn";
+      if (state.soundEnabled) {
+        runVoiceTest();
+      } else {
+        try {
+          var vp = document.getElementById("tv-voice-player");
+          if (vp) vp.pause();
+          var ap = document.getElementById("tv-alarm-player");
+          if (ap) ap.pause();
+          if (window.speechSynthesis) window.speechSynthesis.cancel();
+        } catch (e) {}
+      }
+    });
+
+    document.addEventListener("keydown", function(e) {
+      var tag = (document.activeElement && document.activeElement.tagName) ? document.activeElement.tagName : "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
+        if (e.key === "Escape") { closeTargetsModal(); closeAdsModal(); }
+        return;
+      }
+      if (e.key === "f" || e.key === "F") { toggleFullScreen(); }
+      else if (e.key === "1") { setSlide(1); }
+      else if (e.key === "2") { setSlide(2); }
+      else if (e.key === "3") { setSlide(3); }
+      else if (e.key === "ArrowRight") { setSlide(state.activeSlide >= 3 ? 1 : (state.activeSlide + 1)); }
+      else if (e.key === "ArrowLeft") { setSlide(state.activeSlide <= 1 ? 3 : (state.activeSlide - 1)); }
+      else if (e.key === "a" || e.key === "A") { toggleAutoSlide(); }
+      else if (e.key === "t" || e.key === "T") { state.lightMode = !state.lightMode; applyTheme(); saveSmartUi(); }
+      else if (e.key === "v" || e.key === "V") { unlockTvAudio(); state.soundEnabled = true; voiceTestedOnce = true; triggerComplaintFlash({ ticketNo: "TCK-DLR-TEST", source: "DEALER_APP", dealerName: "Sri Devi Metal Works", customerName: "Ramesh Kumar", mobile: "9876543210", coolerModel: "HEATRIX URUS 85L", coolerSn: "SD-CLR-2026-084", defectiveComponent: "Copper Motor", complaintType: "Motor Not Running" }); }
+      else if (e.key === "x" || e.key === "X") { unlockTvAudio(); state.soundEnabled = true; voiceTestedOnce = true; triggerComplaintFixed({ ticketNo: "TCK-DLR-TEST", source: "DEALER_APP", dealerName: "Sri Devi Metal Works", customerName: "Ramesh Kumar", mobile: "9876543210", coolerModel: "HEATRIX URUS 85L", coolerSn: "SD-CLR-2026-084", technicianName: "Suresh", status: "COMPLETED", replacementList: ["110 Copper Motor"], complaintType: "Motor Not Running" }); }
+      else if (e.key === "s" || e.key === "S") { unlockTvAudio(); state.soundEnabled = true; voiceTestedOnce = true; triggerDealerSaleDate({ dispatchId: "DSP-2026-109", wholesalerName: "Sri Devi Metal Works", dealerSaleDate: todayKey(), dealerSaleNote: "Sold to Retail Customer - 12M Warranty Activated", model: "HEATRIX URUS 85L", coolerSn: "SD-CLR-2026-084", qty: 2, warrantyMonths: 12 }, false); }
+      else if (e.key === "Escape" || e.key === "Backspace" || e.key === "Enter") {
+        if (cmpPageOpen) { closeComplaintPage(); return; }
+        if (e.key === "Enter") return;
+        if (document.getElementById("ads-modal").style.display === "block") closeAdsModal();
+        else if (document.getElementById("targets-modal").style.display === "block") closeTargetsModal();
+        else if (state.activeSlide === 3) setSlide(1);
+      }
+    });
+
+    window.addEventListener("offline", function() {
+      var stEl = document.getElementById("sync-status");
+      if (stEl) { stEl.textContent = "Wi-Fi Offline - Waiting to reconnect..."; stEl.style.color = "#fde68a"; }
+    });
+    window.addEventListener("online", function() {
+      var stEl = document.getElementById("sync-status");
+      if (stEl) { stEl.textContent = "Wi-Fi Restored - Reconnecting..."; stEl.style.color = "#6ee7b7"; }
+      startLiveChangeListeners();
+    });
+
+    document.getElementById("dealer-filter").addEventListener("change", function(e) { state.filter = e.target.value; renderAll(); });
+    document.getElementById("btn-slide-1").addEventListener("click", function() { setSlide(1); });
+    document.getElementById("btn-slide-2").addEventListener("click", function() { setSlide(2); });
+    document.getElementById("btn-slide-3").addEventListener("click", function() { setSlide(3); });
+    document.getElementById("btn-exit-ad").addEventListener("click", function() { setSlide(1); });
+    document.getElementById("btn-autoslide").addEventListener("click", toggleAutoSlide);
+    document.getElementById("btn-dismiss-flash").addEventListener("click", function() {
+      document.getElementById("complaint-flash-banner").style.display = "none";
+    });
+    document.getElementById("btn-close-cmp-page").addEventListener("click", closeComplaintPage);
+    document.getElementById("badge-tickets").addEventListener("click", function() {
+      unlockTvAudio();
+      state.soundEnabled = true;
+      voiceTestedOnce = true;
+      triggerComplaintFlash({
+        ticketNo: "TCK-DLR-TEST",
+        source: "DEALER_APP",
+        dealerName: "Sri Devi Metal Works",
+        customerName: "Ramesh Kumar",
+        mobile: "9876543210",
+        coolerModel: "HEATRIX URUS 85L",
+        coolerSn: "SD-CLR-2026-084",
+        defectiveComponent: "Copper Motor",
+        complaintType: "Motor Not Running"
+      });
+    });
+    document.getElementById("badge-assembly").addEventListener("click", function() {
+      unlockTvAudio();
+      state.soundEnabled = true;
+      voiceTestedOnce = true;
+      triggerComplaintFixed({
+        ticketNo: "TCK-DLR-TEST",
+        source: "DEALER_APP",
+        dealerName: "Sri Devi Metal Works",
+        customerName: "Ramesh Kumar",
+        mobile: "9876543210",
+        coolerModel: "HEATRIX URUS 85L",
+        coolerSn: "SD-CLR-2026-084",
+        technicianName: "Suresh",
+        status: "COMPLETED",
+        replacementList: ["110 Copper Motor"],
+        complaintType: "Motor Not Running"
+      });
+    });
+    document.getElementById("badge-dispatch").addEventListener("click", function() {
+      unlockTvAudio();
+      state.soundEnabled = true;
+      voiceTestedOnce = true;
+      triggerDealerSaleDate({
+        dispatchId: "DSP-2026-109",
+        wholesalerName: "Sri Devi Metal Works",
+        dealerSaleDate: todayKey(),
+        dealerSaleNote: "Sold to Retail Customer - 12M Warranty Activated",
+        model: "HEATRIX URUS 85L",
+        coolerSn: "SD-CLR-2026-084",
+        qty: 2,
+        warrantyMonths: 12
+      }, false);
+    });
+
+    function closeAdsModal() { document.getElementById("ads-modal").style.display = "none"; }
+    document.getElementById("btn-ads").addEventListener("click", function() {
+      document.getElementById("inp-ad-urls").value = (state.ads.urls || []).join(String.fromCharCode(10));
+      document.getElementById("inp-ad-title").value = state.ads.title || "";
+      document.getElementById("inp-ad-sub").value = state.ads.sub || "";
+      document.getElementById("inp-ad-in-auto").checked = Boolean(state.ads.includeInAuto);
+      document.getElementById("inp-ad-fill").checked = Boolean(state.ads.fillScreen);
+      document.getElementById("inp-ad-mute-vid").checked = Boolean(state.ads.muteVideo);
+      document.getElementById("inp-ad-full-vid").checked = Boolean(state.ads.playFullVideo);
+      document.getElementById("inp-sec-ops").value = state.timings.ops || 30;
+      document.getElementById("inp-sec-tgt").value = state.timings.tgt || 15;
+      document.getElementById("inp-sec-ad").value = state.timings.ad || 12;
+      var mp4St = document.getElementById("mp4-pick-status");
+      if (mp4St) mp4St.textContent = "or type repo filename (e.g. ad1.mp4)";
+      document.getElementById("ads-modal").style.display = "block";
+    });
+    document.getElementById("btn-pick-mp4").addEventListener("click", function() {
+      var fi = document.getElementById("inp-ad-mp4-file");
+      if (fi) { fi.value = ""; fi.click(); }
+    });
+    document.getElementById("inp-ad-mp4-file").addEventListener("change", function(e) {
+      var files = e.target && e.target.files ? e.target.files : null;
+      if (!files || !files.length) return;
+      var f = files[0];
+      try {
+        var objUrl = URL.createObjectURL(f);
+        localMp4BlobUrls.push(objUrl);
+        var ta = document.getElementById("inp-ad-urls");
+        var curVal = String(ta.value || "").trim();
+        ta.value = curVal ? (curVal + String.fromCharCode(10) + objUrl) : objUrl;
+        var mp4St = document.getElementById("mp4-pick-status");
+        if (mp4St) mp4St.textContent = "Added: " + f.name;
+      } catch (err) {}
+    });
+    document.getElementById("btn-close-ads").addEventListener("click", closeAdsModal);
+    document.getElementById("btn-cancel-ads").addEventListener("click", closeAdsModal);
+    document.getElementById("btn-save-ads").addEventListener("click", function() {
+      var lines = String(document.getElementById("inp-ad-urls").value || "").split(String.fromCharCode(10));
+      var cleaned = [];
+      for (var i = 0; i < lines.length; i++) {
+        var ln = lines[i].trim();
+        if (ln) cleaned.push(ln);
+      }
+      state.ads.urls = cleaned;
+      state.ads.title = String(document.getElementById("inp-ad-title").value || "").trim();
+      state.ads.sub = String(document.getElementById("inp-ad-sub").value || "").trim();
+      state.ads.includeInAuto = Boolean(document.getElementById("inp-ad-in-auto").checked);
+      state.ads.fillScreen = Boolean(document.getElementById("inp-ad-fill").checked);
+      state.ads.muteVideo = Boolean(document.getElementById("inp-ad-mute-vid").checked);
+      state.ads.playFullVideo = Boolean(document.getElementById("inp-ad-full-vid").checked);
+      state.timings = {
+        ops: Math.max(5, Number(document.getElementById("inp-sec-ops").value || 30)),
+        tgt: Math.max(5, Number(document.getElementById("inp-sec-tgt").value || 15)),
+        ad: Math.max(5, Number(document.getElementById("inp-sec-ad").value || 12))
+      };
+      saveSmartUi();
+      state.ads.currentIndex = 0;
+      try {
+        var saveCopy = mergeObj(state.ads, {});
+        var persistUrls = [];
+        for (var j = 0; j < cleaned.length; j++) {
+          if (cleaned[j].toLowerCase().indexOf("blob:") !== 0) persistUrls.push(cleaned[j]);
+        }
+        saveCopy.urls = persistUrls;
+        localStorage.setItem("ccp_tv_ads_cfg", JSON.stringify(saveCopy));
+      } catch (e) {}
+      closeAdsModal();
+      if (state.activeSlide === 3) {
+        renderAdSlide();
+        if (state.autoSlide) scheduleNextAutoSlide();
+      }
+    });
+
+    function closeTargetsModal() { document.getElementById("targets-modal").style.display = "none"; }
+    document.getElementById("btn-targets").addEventListener("click", function() {
+      document.getElementById("inp-tgt-assembly").value = state.targets.assembly;
+      document.getElementById("inp-tgt-qc").value = state.targets.qc;
+      document.getElementById("inp-tgt-dispatch").value = state.targets.dispatch;
+      document.getElementById("targets-modal").style.display = "block";
+    });
+    document.getElementById("btn-close-targets").addEventListener("click", closeTargetsModal);
+    document.getElementById("btn-cancel-targets").addEventListener("click", closeTargetsModal);
+    document.getElementById("btn-save-targets").addEventListener("click", function() {
+      state.targets = {
+        assembly: Math.max(1, Number(document.getElementById("inp-tgt-assembly").value || 30)),
+        qc: Math.max(1, Number(document.getElementById("inp-tgt-qc").value || 25)),
+        dispatch: Math.max(1, Number(document.getElementById("inp-tgt-dispatch").value || 20))
+      };
+      try { localStorage.setItem("ccp_tv_daily_targets", JSON.stringify(state.targets)); } catch (e) {}
+      closeTargetsModal();
+      renderAll();
+    });
+
+    window.addEventListener("beforeunload", function() {
+      detachAllListeners();
+      if (autoSlideTimer) clearTimeout(autoSlideTimer);
+      if (renderTimer) clearTimeout(renderTimer);
+      if (cmpCountdownTimer) clearInterval(cmpCountdownTimer);
+      stopActiveAdVideo();
+      for (var bi = 0; bi < localMp4BlobUrls.length; bi++) {
+        try { URL.revokeObjectURL(localMp4BlobUrls[bi]); } catch (e) {}
+      }
+    });
+
+    applyTheme();
+    applyLang();
+    applyVisibility();
+    startLiveChangeListeners();
+  </script>
+</body>
+</html>
