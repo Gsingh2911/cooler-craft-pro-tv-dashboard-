@@ -10,7 +10,7 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <meta name="referrer" content="no-referrer" />
-  <title>CoolerCraft Pro - Mission Control TV v29 (Universal Auto-Framing HUD)</title>
+  <title>CoolerCraft Pro - Mission Control TV v30 (Seamless Video Playlist HUD)</title>
   <script>
     if (location.protocol === "http:" || location.protocol === "https:") {
       var ml = document.createElement("link");
@@ -951,7 +951,7 @@
                   </svg>
                 </span>
                 <span style="display:inline-block;vertical-align:middle;max-width:calc(100% - 44px);">
-                  <div class="brand-title">SRI DEVI ENTERPRISES <span class="v-tag mono">HUD v29</span><span id="health-pill" class="health-pill mono">100% OK</span></div>
+                  <div class="brand-title">SRI DEVI ENTERPRISES <span class="v-tag mono">HUD v30</span><span id="health-pill" class="health-pill mono">100% OK</span></div>
                   <div class="brand-sub mono">
                     <span class="live-dot"></span><span id="sync-status" style="color:#6ee7b7;font-weight:700;">Mission Control Connecting...</span>
                   </div>
@@ -2260,19 +2260,123 @@
 
     var localMp4BlobUrls = [];
     var adVideoPlayingFull = false;
+    var adStallTimer = null;
+    var adRetryCount = 0;
+    var adRenderSeq = 0;
+    var adTransitionTimer = null;
+    var adPreloadVid = null;
+    var adPreloadedUrl = "";
+
+    function clearAdTimers() {
+      if (adStallTimer) { clearTimeout(adStallTimer); adStallTimer = null; }
+      if (adTransitionTimer) { clearTimeout(adTransitionTimer); adTransitionTimer = null; }
+    }
+
+    function releaseVideoElement(v) {
+      if (!v) return;
+      try {
+        v.onended = null;
+        v.onerror = null;
+        v.onloadedmetadata = null;
+        v.oncanplay = null;
+        v.onplaying = null;
+        v.onstalled = null;
+        v.onwaiting = null;
+        v.pause();
+        v.removeAttribute("src");
+        v.load();
+        if (v.parentNode) v.parentNode.removeChild(v);
+      } catch (e) {}
+    }
 
     function stopActiveAdVideo() {
       adVideoPlayingFull = false;
+      clearAdTimers();
       try {
         var v = document.getElementById("ad-video");
-        if (v) {
-          v.onended = null;
-          v.onerror = null;
-          v.pause();
-          v.removeAttribute("src");
-          v.load();
-        }
+        if (v) releaseVideoElement(v);
       } catch (e) {}
+    }
+
+    function getCleanAdUrls() {
+      var urls = state.ads.urls || [];
+      var out = [];
+      for (var i = 0; i < urls.length; i++) {
+        var u = String(urls[i] || "").trim();
+        if (u) out.push(u);
+      }
+      return out;
+    }
+
+    function warmNextVideo(urls, curIdx) {
+      try {
+        if (!urls || urls.length < 2 || typeof document.createElement !== "function") return;
+        var nextIdx = (curIdx + 1) % urls.length;
+        var nextUrl = urls[nextIdx];
+        if (!isVideoUrl(nextUrl) || String(nextUrl).indexOf("blob:") === 0) return;
+        if (adPreloadedUrl === nextUrl && adPreloadVid) return;
+        if (adPreloadVid) { releaseVideoElement(adPreloadVid); adPreloadVid = null; }
+        adPreloadedUrl = nextUrl;
+        var pv = document.createElement("video");
+        pv.preload = "metadata";
+        pv.muted = true;
+        pv.src = nextUrl;
+        adPreloadVid = pv;
+      } catch (e) {}
+    }
+
+    function playNextAdInPlaylist(fromError) {
+      var urls = getCleanAdUrls();
+      if (!urls.length) return;
+      if (state.autoSlide && urls.length === 1 && !fromError) {
+        advanceAutoSlideNow();
+        return;
+      }
+      state.ads.currentIndex = (state.ads.currentIndex + 1) % urls.length;
+      adRetryCount = 0;
+      renderAdSlide();
+      if (state.autoSlide) scheduleNextAutoSlide();
+    }
+
+    function recoverCorruptDecoder(curUrl) {
+      clearAdTimers();
+      adRetryCount++;
+      var urls = getCleanAdUrls();
+      if (adRetryCount === 1 && curUrl && String(curUrl).indexOf("blob:") !== 0) {
+        var sep = curUrl.indexOf("?") === -1 ? "?" : "&";
+        var bustUrl = curUrl + sep + "_r=" + Date.now();
+        var box = document.getElementById("ad-content");
+        if (box && state.activeSlide === 3) {
+          var vw = window.innerWidth || document.documentElement.clientWidth || 1280;
+          var vh = window.innerHeight || document.documentElement.clientHeight || 720;
+          var vidCls = state.ads.fillScreen ? "ad-fs-video" : "ad-fs-video fit-contain";
+          releaseVideoElement(document.getElementById("ad-video"));
+          box.innerHTML = '<video id="ad-video" class="' + vidCls + '" width="' + vw + '" height="' + vh + '" style="width:' + vw + 'px;height:' + vh + 'px;" autoplay playsinline webkit-playsinline preload="auto" muted src="' + esc(bustUrl) + '"></video>';
+          var rv = document.getElementById("ad-video");
+          if (rv) {
+            rv.muted = true;
+            rv.onended = function() {
+              if (state.activeSlide !== 3) return;
+              if (urls.length > 1) playNextAdInPlaylist(false);
+              else if (state.autoSlide) advanceAutoSlideNow();
+              else { try { rv.currentTime = 0; rv.play(); } catch (e) {} }
+            };
+            rv.onerror = function() {
+              if (state.activeSlide !== 3) return;
+              if (urls.length > 1) adTransitionTimer = setTimeout(function() { playNextAdInPlaylist(true); }, 1200);
+              else if (state.autoSlide) adTransitionTimer = setTimeout(advanceAutoSlideNow, 2500);
+            };
+            var pr = rv.play();
+            if (pr && pr.catch) pr.catch(function() {});
+          }
+          return;
+        }
+      }
+      if (urls.length > 1) {
+        adTransitionTimer = setTimeout(function() { playNextAdInPlaylist(true); }, 1200);
+      } else if (state.autoSlide) {
+        adTransitionTimer = setTimeout(advanceAutoSlideNow, 2500);
+      }
     }
 
     function advanceAutoSlideNow() {
@@ -2283,6 +2387,7 @@
       if (next === 3 && state.ads.urls && state.ads.urls.length > 1) {
         state.ads.currentIndex = (state.ads.currentIndex + 1) % state.ads.urls.length;
       }
+      adRetryCount = 0;
       setSlide(next);
       scheduleNextAutoSlide();
     }
@@ -2290,13 +2395,10 @@
     function renderAdSlide() {
       var box = document.getElementById("ad-content");
       if (!box) return;
+      var seq = ++adRenderSeq;
       stopActiveAdVideo();
-      var urls = state.ads.urls || [];
-      var cleanUrls = [];
-      for (var i = 0; i < urls.length; i++) {
-        var u = String(urls[i] || "").trim();
-        if (u) cleanUrls.push(u);
-      }
+      if (adPreloadVid) { releaseVideoElement(adPreloadVid); adPreloadVid = null; }
+      var cleanUrls = getCleanAdUrls();
       var titleTxt = String(state.ads.title || "").trim();
       var subTxt = String(state.ads.sub || "").trim();
       var vw = window.innerWidth || document.documentElement.clientWidth || 1280;
@@ -2308,10 +2410,12 @@
 
       if (cleanUrls.length) {
         if (state.ads.currentIndex >= cleanUrls.length) state.ads.currentIndex = 0;
-        var curUrl = cleanUrls[state.ads.currentIndex];
+        var curIdx = state.ads.currentIndex;
+        var curUrl = cleanUrls[curIdx];
+        warmNextVideo(cleanUrls, curIdx);
         var overlayBar = "";
         if (titleTxt || subTxt) {
-          var counter = cleanUrls.length > 1 ? (" (" + (state.ads.currentIndex + 1) + "/" + cleanUrls.length + ")") : "";
+          var counter = cleanUrls.length > 1 ? (" (" + (curIdx + 1) + "/" + cleanUrls.length + ")") : "";
           overlayBar = '<div class="ad-fs-bar">' +
             (titleTxt ? ('<div class="ad-caption">' + esc(titleTxt) + esc(counter) + '</div>') : "") +
             (subTxt ? ('<div class="ad-sub mono">' + esc(subTxt) + '</div>') : "") +
@@ -2319,42 +2423,76 @@
         }
         if (isVideoUrl(curUrl)) {
           var vidCls = state.ads.fillScreen ? "ad-fs-video" : "ad-fs-video fit-contain";
+          var hasMulti = cleanUrls.length > 1;
           var shouldWaitFull = Boolean(state.autoSlide && state.ads.playFullVideo);
-          var loopAttr = shouldWaitFull ? "" : " loop";
+          var loopAttr = (!hasMulti && !shouldWaitFull) ? " loop" : "";
           var muteAttr = state.ads.muteVideo ? " muted" : "";
-          box.innerHTML =
-            '<video id="ad-video" class="' + vidCls + '" width="' + vw + '" height="' + vh + '" style="width:' + vw + 'px;height:' + vh + 'px;" autoplay playsinline webkit-playsinline preload="auto"' + loopAttr + muteAttr + ' src="' + esc(curUrl) + '"></video>' +
-            overlayBar;
-          var vid = document.getElementById("ad-video");
-          if (vid) {
+          adTransitionTimer = setTimeout(function() {
+            if (seq !== adRenderSeq || state.activeSlide !== 3) return;
+            box.innerHTML =
+              '<video id="ad-video" class="' + vidCls + '" width="' + vw + '" height="' + vh + '" style="width:' + vw + 'px;height:' + vh + 'px;" autoplay playsinline webkit-playsinline preload="auto"' + loopAttr + muteAttr + ' src="' + esc(curUrl) + '"></video>' +
+              overlayBar;
+            var vid = document.getElementById("ad-video");
+            if (!vid) return;
+            var startedPlaying = false;
             vid.muted = Boolean(state.ads.muteVideo);
             vid.onloadedmetadata = function() { autoFrameVideoElement(vid); };
             autoFrameVideoElement(vid);
-            if (shouldWaitFull) {
+
+            var armStallWatch = function() {
+              if (adStallTimer) clearTimeout(adStallTimer);
+              adStallTimer = setTimeout(function() {
+                if (seq !== adRenderSeq || state.activeSlide !== 3) return;
+                if (vid.paused || vid.readyState < 2) {
+                  recoverCorruptDecoder(curUrl);
+                }
+              }, 12000);
+            };
+
+            vid.onplaying = function() {
+              startedPlaying = true;
+              adRetryCount = 0;
+              if (adStallTimer) { clearTimeout(adStallTimer); adStallTimer = null; }
+            };
+            vid.onwaiting = armStallWatch;
+            vid.onstalled = armStallWatch;
+
+            if (hasMulti || shouldWaitFull) {
               adVideoPlayingFull = true;
               vid.onended = function() {
-                if (state.activeSlide === 3 && state.autoSlide) {
+                if (seq !== adRenderSeq || state.activeSlide !== 3) return;
+                if (hasMulti) {
+                  playNextAdInPlaylist(false);
+                } else if (state.autoSlide) {
                   advanceAutoSlideNow();
+                } else {
+                  try { vid.currentTime = 0; vid.play(); } catch (e) {}
                 }
               };
             }
             vid.onerror = function() {
-              if (state.activeSlide === 3 && state.autoSlide) {
-                setTimeout(advanceAutoSlideNow, 2500);
-              }
+              if (seq !== adRenderSeq || state.activeSlide !== 3) return;
+              recoverCorruptDecoder(curUrl);
             };
+
+            armStallWatch();
             var pr = vid.play();
             if (pr && typeof pr.catch === "function") {
               pr.catch(function() {
-                // Fallback to muted autoplay if TV browser blocks unmuted video
                 try {
                   vid.muted = true;
                   var pr2 = vid.play();
-                  if (pr2 && typeof pr2.catch === "function") pr2.catch(function() {});
+                  if (pr2 && typeof pr2.catch === "function") {
+                    pr2.catch(function() {
+                      if (!startedPlaying && seq === adRenderSeq && state.activeSlide === 3) {
+                        recoverCorruptDecoder(curUrl);
+                      }
+                    });
+                  }
                 } catch (e2) {}
               });
             }
-          }
+          }, 120);
         } else if (isImageUrl(curUrl)) {
           var imgCls = state.ads.fillScreen ? "ad-fs-img" : "ad-fs-img fit-contain";
           box.innerHTML = '<img id="ad-img" class="' + imgCls + '" style="width:' + vw + 'px;height:' + vh + 'px;" src="' + esc(curUrl) + '" alt="Promo Banner" />' + overlayBar;
@@ -2393,9 +2531,8 @@
     function scheduleNextAutoSlide() {
       if (autoSlideTimer) { clearTimeout(autoSlideTimer); autoSlideTimer = null; }
       if (!state.autoSlide) return;
-      // If Slide 3 is playing an MP4 with Play Full Video ON, let vid.onended advance it (with 180s safety cap)
-      if (state.activeSlide === 3 && adVideoPlayingFull) {
-        autoSlideTimer = setTimeout(advanceAutoSlideNow, 180000);
+      if (state.activeSlide === 3 && (adVideoPlayingFull || getCleanAdUrls().length > 1)) {
+        autoSlideTimer = setTimeout(advanceAutoSlideNow, 300000);
         return;
       }
       var waitSec = state.activeSlide === 1 ? state.timings.ops : (state.activeSlide === 2 ? state.timings.tgt : state.timings.ad);
